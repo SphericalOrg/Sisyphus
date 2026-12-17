@@ -8,7 +8,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import cl.sisyphus.app.core.designsystem.components.MainTab
 import cl.sisyphus.app.di.ContenedorApp
+import androidx.navigation.toRoute
 import cl.sisyphus.app.feature.inicio.InicioRuta
+import cl.sisyphus.app.feature.reglas.pendientes.CambiosPendientesRuta
+import cl.sisyphus.app.feature.reglas.limites.LimiteDiarioRuta
+import cl.sisyphus.app.feature.reglas.ReglasRuta
 
 /** Ámbito: Francisco. Navegación con barra inferior (Inicio · Calendario · Reglas · Progreso) y destinos secundarios. */
 @Composable
@@ -33,10 +37,16 @@ fun SisyphusNavHost(contenedor: ContenedorApp, nav: NavHostController = remember
             )
         }
         composable<RutaReglas> {
-            PantallaProvisional(
-                MainTab.Reglas, alSeleccionar, "Reglas", "Jun y Alvaro",
-                "Perfiles (Jun) y Límites (Alvaro, con la tarjeta de cambios pendientes de Francisco).",
+            ReglasRuta(
+                contenedor = contenedor,
+                alSeleccionarPestana = alSeleccionar,
+                alVerTodosPendientes = { nav.navigate(RutaCambiosPendientes) },
+                alAbrirLimite = { nav.navigate(RutaLimiteDiario(it)) },
             )
+        }
+        composable<RutaCambiosPendientes> { CambiosPendientesRuta(contenedor, alVolver = { nav.popBackStack() }) }
+        composable<RutaLimiteDiario> { entrada ->
+            LimiteDiarioRuta(contenedor, entrada.toRoute<RutaLimiteDiario>().aplicacionId, alVolver = { nav.popBackStack() })
         }
         composable<RutaProgreso> {
             PantallaProvisional(

@@ -15,3 +15,5 @@ import kotlinx.serialization.Serializable
 @Serializable data object RutaAjustes
 
 @Serializable data object RutaCambiosPendientes
+
+@Serializable data class RutaLimiteDiario(val aplicacionId: Long)
