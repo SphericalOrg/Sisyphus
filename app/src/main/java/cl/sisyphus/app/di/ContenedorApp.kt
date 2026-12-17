@@ -30,8 +30,9 @@ import cl.sisyphus.app.domain.motor.OcurrenciasRepositorio
 import cl.sisyphus.app.domain.motor.PeriodosSinDatosRepositorio
 import cl.sisyphus.app.domain.motor.PlanificadorBloques
 import cl.sisyphus.app.domain.motor.ProgramadorAlarmas
-import cl.sisyphus.app.domain.motor.ProgramadorAlarmasEnMemoria
+import cl.sisyphus.app.domain.motor.ObservadorVentanas
 import cl.sisyphus.app.domain.motor.VigilanteIntegridad
+import cl.sisyphus.app.service.alarmas.ProgramadorAlarmasAndroid
 import cl.sisyphus.app.domain.perfiles.AplicadorPerfil
 import cl.sisyphus.app.domain.perfiles.AplicadorPerfilApp
 import cl.sisyphus.app.domain.perfiles.CatalogoRepositorio
@@ -63,8 +64,7 @@ class ContenedorApp(val context: Context) {
     val gamificacion: GamificacionContract by lazy { GamificacionProvisional() }
 
     // ── Francisco: motor ────────────────────────────────────────────────────────────────────────────────────
-    /** Se reemplaza por la implementación con AlarmManager en la etapa 13. */
-    val alarmas: ProgramadorAlarmas by lazy { ProgramadorAlarmasEnMemoria() }
+    val alarmas: ProgramadorAlarmas by lazy { ProgramadorAlarmasAndroid(context) }
     val ocurrencias: OcurrenciasContract by lazy { OcurrenciasRepositorio(db.ocurrenciaDao()) }
     val configuracion: ConfiguracionContract by lazy { ConfiguracionRepositorio(db.configuracionDao()) }
     val periodosRepo: PeriodosSinDatosRepositorio by lazy { PeriodosSinDatosRepositorio(db, reloj) }
@@ -88,4 +88,8 @@ class ContenedorApp(val context: Context) {
         })
     }
     val arranque: ArranqueMotor by lazy { ArranqueMotor(planificador, gestorCambios) }
+    /** Consumo (Alvaro) y autorizaciones (Felipe) usan sus valores provisionales por defecto (P23). */
+    val observadorVentanas: ObservadorVentanas by lazy {
+        ObservadorVentanas(context.packageName, catalogo, ocurrencias, perfiles, calendario, limites, configuracion, reloj)
+    }
 }
