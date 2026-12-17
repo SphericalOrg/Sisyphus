@@ -9,11 +9,18 @@ import cl.sisyphus.app.core.contracts.GestorCambios
 class ArranqueMotor(
     private val planificador: PlanificadorBloques,
     private val gestor: GestorCambios,
+    private val integridad: EvaluadorIntegridad? = null,
 ) {
     suspend fun ponerAlDia() {
         gestor.aplicarVencidos()
         planificador.materializar()
         planificador.sincronizarEstados()
+        integridad?.evaluar() // P34
+    }
+
+    /** Tras abrir o cerrar un período sin datos (p. ej. al volver a la app con el permiso apagado). */
+    suspend fun evaluarIntegridad() {
+        integridad?.evaluar()
     }
 
     /**
