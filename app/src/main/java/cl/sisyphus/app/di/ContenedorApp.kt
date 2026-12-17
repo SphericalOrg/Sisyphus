@@ -1,21 +1,91 @@
 package cl.sisyphus.app.di
 
 import android.content.Context
+import android.provider.Settings
+import cl.sisyphus.app.core.contracts.CalendarioContract
+import cl.sisyphus.app.core.contracts.CatalogoContract
+import cl.sisyphus.app.core.contracts.ConfiguracionContract
+import cl.sisyphus.app.core.contracts.GamificacionContract
+import cl.sisyphus.app.core.contracts.GestorCambios
+import cl.sisyphus.app.core.contracts.LimitesContract
+import cl.sisyphus.app.core.contracts.OcurrenciasContract
+import cl.sisyphus.app.core.contracts.PerfilesContract
+import cl.sisyphus.app.core.contracts.PeriodosSinDatosContract
+import cl.sisyphus.app.core.database.SisyphusDatabase
 import cl.sisyphus.app.core.datastore.AlmacenAnclaDataStore
+import cl.sisyphus.app.core.datastore.AlmacenLatidoDataStore
 import cl.sisyphus.app.core.datastore.almacenTecnico
 import cl.sisyphus.app.core.time.FuenteTiempoAndroid
 import cl.sisyphus.app.core.time.RelojConfiable
 import cl.sisyphus.app.core.time.RelojConfiableImpl
+import cl.sisyphus.app.domain.calendario.CalendarioRepositorio
+import cl.sisyphus.app.domain.gamificacion.GamificacionProvisional
+import cl.sisyphus.app.domain.uso.AplicadorLimiteDiario
+import cl.sisyphus.app.domain.uso.LimitesRepositorio
+import cl.sisyphus.app.domain.motor.AplicadorConfiguracion
+import cl.sisyphus.app.domain.motor.ArranqueMotor
+import cl.sisyphus.app.domain.motor.ConfiguracionRepositorio
+import cl.sisyphus.app.domain.motor.GestorCambiosImpl
+import cl.sisyphus.app.domain.motor.OcurrenciasRepositorio
+import cl.sisyphus.app.domain.motor.PeriodosSinDatosRepositorio
+import cl.sisyphus.app.domain.motor.PlanificadorBloques
+import cl.sisyphus.app.domain.motor.ProgramadorAlarmas
+import cl.sisyphus.app.domain.motor.ProgramadorAlarmasEnMemoria
+import cl.sisyphus.app.domain.motor.VigilanteIntegridad
+import cl.sisyphus.app.domain.perfiles.AplicadorPerfil
+import cl.sisyphus.app.domain.perfiles.AplicadorPerfilApp
+import cl.sisyphus.app.domain.perfiles.CatalogoRepositorio
+import cl.sisyphus.app.domain.perfiles.PerfilesRepositorio
 
 /**
- * Contenedor de dependencias manual (decisión P2: sin Hilt en el prototipo).
- *
- * Cada integrante agrega aquí la construcción de sus repositorios y contratos. Todo se crea de forma perezosa
- * para no alargar el arranque de la app.
+ * Contenedor de dependencias manual (decisión P2: sin Hilt en el prototipo). Todo se crea de forma perezosa.
+ * Cada bloque indica el ámbito del integrante dueño.
  */
 class ContenedorApp(val context: Context) {
+    // ── Compartido ──────────────────────────────────────────────────────────────────────────────────────────
+    val db: SisyphusDatabase by lazy { SisyphusDatabase.construir(context) }
+
+    // ── Francisco: tiempo ───────────────────────────────────────────────────────────────────────────────────
     val relojImpl: RelojConfiableImpl by lazy {
         RelojConfiableImpl(FuenteTiempoAndroid(context), AlmacenAnclaDataStore(context.almacenTecnico))
     }
     val reloj: RelojConfiable get() = relojImpl
+
+    // ── Jun (provisional) ───────────────────────────────────────────────────────────────────────────────────
+    val calendario: CalendarioContract by lazy { CalendarioRepositorio(db.calendarioDao()) { reloj.zona() } }
+    val perfiles: PerfilesContract by lazy { PerfilesRepositorio(db.perfilDao()) }
+    val catalogo: CatalogoContract by lazy { CatalogoRepositorio(db.aplicacionDao()) }
+
+    // ── Alvaro (provisional) ────────────────────────────────────────────────────────────────────────────────
+    val limites: LimitesContract by lazy { LimitesRepositorio(db.limiteDiarioDao()) }
+
+    // ── Felipe (provisional) ────────────────────────────────────────────────────────────────────────────────
+    val gamificacion: GamificacionContract by lazy { GamificacionProvisional() }
+
+    // ── Francisco: motor ────────────────────────────────────────────────────────────────────────────────────
+    /** Se reemplaza por la implementación con AlarmManager en la etapa 13. */
+    val alarmas: ProgramadorAlarmas by lazy { ProgramadorAlarmasEnMemoria() }
+    val ocurrencias: OcurrenciasContract by lazy { OcurrenciasRepositorio(db.ocurrenciaDao()) }
+    val configuracion: ConfiguracionContract by lazy { ConfiguracionRepositorio(db.configuracionDao()) }
+    val periodosRepo: PeriodosSinDatosRepositorio by lazy { PeriodosSinDatosRepositorio(db, reloj) }
+    val periodos: PeriodosSinDatosContract get() = periodosRepo
+    val planificador: PlanificadorBloques by lazy { PlanificadorBloques(db, calendario, reloj, alarmas) }
+    val gestorCambios: GestorCambios by lazy {
+        GestorCambiosImpl(
+            db,
+            listOf(
+                AplicadorPerfil(db.perfilDao(), db.usoPerfilDao()), // Jun
+                AplicadorPerfilApp(db.perfilDao()), // Jun
+                AplicadorLimiteDiario(db.limiteDiarioDao()), // Alvaro
+                AplicadorConfiguracion(db.configuracionDao(), db.perfilDao(), reloj), // Francisco
+            ),
+            reloj, alarmas, catalogo, perfiles,
+        )
+    }
+    val vigilante: VigilanteIntegridad by lazy {
+        VigilanteIntegridad(AlmacenLatidoDataStore(context.almacenTecnico), reloj, periodosRepo, {
+            Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
+        })
+    }
+    val arranque: ArranqueMotor by lazy { ArranqueMotor(planificador, gestorCambios) }
 }
