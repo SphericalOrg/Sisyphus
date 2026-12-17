@@ -1,0 +1,58 @@
+package cl.sisyphus.app.domain.motor
+
+import cl.sisyphus.app.core.model.MotivoSinDatos
+import cl.sisyphus.app.core.time.RelojConfiable
+import java.time.Duration
+import java.time.Instant
+
+/** Último latido del servicio de restricciones (en DataStore: es un valor técnico, no un dato del usuario). */
+data class Latido(val en: Instant, val conteoArranques: Int)
+
+interface AlmacenLatido {
+    suspend fun leer(): Latido?
+
+    suspend fun guardar(latido: Latido)
+}
+
+/**
+ * Ámbito: Francisco. Vigilante de integridad (proceso 3 del BPMN, RF-17). Detecta cuándo Sisyphus no pudo vigilar
+ * y lo deja en `periodo_sin_datos`, para que Felipe no cuente esos tramos como cumplidos ni incumplidos.
+ *
+ * - El servicio llama a [latir] cada [intervalo].
+ * - Al arrancar el servicio se llama a [alArrancar]: si el último latido es más viejo que [tolerancia], hubo un
+ *   hueco. Si cambió el número de arranques el motivo es DISPOSITIVO_APAGADO; si no, SERVICIO_DETENIDO (el sistema
+ *   o el usuario mató el proceso).
+ * - [permisoRevocado] / [permisoRestituido] abren y cierran un período PERMISO_REVOCADO (CU-09 4b).
+ */
+class VigilanteIntegridad(
+    private val almacen: AlmacenLatido,
+    private val reloj: RelojConfiable,
+    private val periodos: PeriodosSinDatosRepositorio,
+    private val conteoArranques: () -> Int,
+    val intervalo: Duration = Duration.ofSeconds(60),
+    private val tolerancia: Duration = Duration.ofMinutes(2),
+) {
+    suspend fun latir() {
+        almacen.guardar(Latido(reloj.ahora(), conteoArranques()))
+    }
+
+    /** Devuelve el motivo del hueco detectado, o `null` si no hubo. */
+    suspend fun alArrancar(): MotivoSinDatos? {
+        val ahora = reloj.ahora()
+        val ultimo = almacen.leer()
+        latir()
+        if (ultimo == null) return null // primera vez
+        if (Duration.between(ultimo.en, ahora) <= tolerancia) return null
+        val motivo = if (ultimo.conteoArranques != conteoArranques()) {
+            MotivoSinDatos.DISPOSITIVO_APAGADO
+        } else {
+            MotivoSinDatos.SERVICIO_DETENIDO
+        }
+        periodos.reportar(ultimo.en, ahora, motivo)
+        return motivo
+    }
+
+    suspend fun permisoRevocado() = periodos.abrir(reloj.ahora(), MotivoSinDatos.PERMISO_REVOCADO)
+
+    suspend fun permisoRestituido() = periodos.cerrarAbierto(reloj.ahora())
+}
