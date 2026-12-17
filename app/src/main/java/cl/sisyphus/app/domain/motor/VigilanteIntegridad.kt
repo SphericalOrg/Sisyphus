@@ -62,6 +62,9 @@ class VigilanteIntegridad(
      */
     suspend fun verificarPermiso(servicioActivo: Boolean) {
         if (servicioActivo) return
-        if (almacen.leer() != null) permisoRevocado()
+        // P34: el hueco empieza en el último latido, no al abrir la app (Forzar detención apaga el servicio en
+        // silencio y el usuario puede tardar en volver).
+        val ultimo = almacen.leer() ?: return
+        periodos.abrir(minOf(ultimo.en, reloj.ahora()), MotivoSinDatos.PERMISO_REVOCADO)
     }
 }

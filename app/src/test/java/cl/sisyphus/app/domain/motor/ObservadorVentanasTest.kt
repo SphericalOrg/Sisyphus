@@ -98,8 +98,11 @@ class ObservadorVentanasTest {
         vigilante.verificarPermiso(servicioActivo = false)
         assertNull(periodos.abierto().first()) // Onboarding sin terminar: no es un hueco
 
-        vigilante.latir()
+        vigilante.latir() // 15:10
+        reloj.avanzar(Duration.ofMinutes(3)) // Forzar detención: el servicio se apaga sin avisar
         vigilante.verificarPermiso(servicioActivo = false)
-        assertEquals(MotivoSinDatos.PERMISO_REVOCADO, periodos.abierto().first()?.motivo)
+        val abierto = periodos.abierto().first()!!
+        assertEquals(MotivoSinDatos.PERMISO_REVOCADO, abierto.motivo)
+        assertEquals(local(2026, 9, 24, 15, 10), abierto.inicio) // desde el último latido, no desde 15:13
     }
 }
