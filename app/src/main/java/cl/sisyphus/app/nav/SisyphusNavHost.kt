@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import cl.sisyphus.app.core.designsystem.components.MainTab
 import cl.sisyphus.app.di.ContenedorApp
 import androidx.navigation.toRoute
+import cl.sisyphus.app.feature.inicio.AjustesRuta
 import cl.sisyphus.app.feature.inicio.InicioRuta
 import cl.sisyphus.app.feature.reglas.pendientes.CambiosPendientesRuta
 import cl.sisyphus.app.feature.reglas.limites.LimiteDiarioRuta
@@ -27,9 +28,7 @@ fun SisyphusNavHost(contenedor: ContenedorApp, nav: NavHostController = remember
                 alVerPerfil = { nav.irAPestana(MainTab.Reglas) }, // el detalle de perfil es de Jun
             )
         }
-        composable<RutaAjustes> {
-            PantallaProvisional(MainTab.Inicio, alSeleccionar, "Ajustes", "Francisco", "Se completa en la etapa 12.")
-        }
+        composable<RutaAjustes> { AjustesRuta(contenedor, alVolver = { nav.popBackStack() }) }
         composable<RutaCalendario> {
             PantallaProvisional(
                 MainTab.Calendario, alSeleccionar, "Calendario", "Jun",
