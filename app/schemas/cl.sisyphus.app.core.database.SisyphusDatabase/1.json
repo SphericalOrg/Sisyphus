@@ -1,0 +1,985 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "887210a49ac791c65289bb234c06a127",
+    "entities": [
+      {
+        "tableName": "aplicacion",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `paquete` TEXT NOT NULL, `nombre` TEXT NOT NULL, `categoria` TEXT, `es_esencial` INTEGER NOT NULL, `restringida` INTEGER NOT NULL, `instalada` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "paquete",
+            "columnName": "paquete",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoria",
+            "columnName": "categoria",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "esEsencial",
+            "columnName": "es_esencial",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "restringida",
+            "columnName": "restringida",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "instalada",
+            "columnName": "instalada",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_aplicacion_paquete",
+            "unique": true,
+            "columnNames": [
+              "paquete"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_aplicacion_paquete` ON `${TABLE_NAME}` (`paquete`)"
+          }
+        ]
+      },
+      {
+        "tableName": "perfil",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nombre` TEXT NOT NULL, `icono` TEXT NOT NULL, `color` INTEGER NOT NULL, `nivel_por_defecto` TEXT NOT NULL, `notif_por_defecto` INTEGER NOT NULL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "icono",
+            "columnName": "icono",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "color",
+            "columnName": "color",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nivelPorDefecto",
+            "columnName": "nivel_por_defecto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notifPorDefecto",
+            "columnName": "notif_por_defecto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_perfil_nombre",
+            "unique": true,
+            "columnNames": [
+              "nombre"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_perfil_nombre` ON `${TABLE_NAME}` (`nombre`)"
+          }
+        ]
+      },
+      {
+        "tableName": "perfil_app",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `perfil_id` INTEGER NOT NULL, `aplicacion_id` INTEGER NOT NULL, `nivel` TEXT NOT NULL, `limite_minutos` INTEGER, `tipo_friccion` TEXT, `notificaciones_permitidas` INTEGER NOT NULL, FOREIGN KEY(`perfil_id`) REFERENCES `perfil`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`aplicacion_id`) REFERENCES `aplicacion`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "perfilId",
+            "columnName": "perfil_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aplicacionId",
+            "columnName": "aplicacion_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nivel",
+            "columnName": "nivel",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "limiteMinutos",
+            "columnName": "limite_minutos",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "tipoFriccion",
+            "columnName": "tipo_friccion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "notificacionesPermitidas",
+            "columnName": "notificaciones_permitidas",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_perfil_app_perfil_id_aplicacion_id",
+            "unique": true,
+            "columnNames": [
+              "perfil_id",
+              "aplicacion_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_perfil_app_perfil_id_aplicacion_id` ON `${TABLE_NAME}` (`perfil_id`, `aplicacion_id`)"
+          },
+          {
+            "name": "index_perfil_app_aplicacion_id",
+            "unique": false,
+            "columnNames": [
+              "aplicacion_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_perfil_app_aplicacion_id` ON `${TABLE_NAME}` (`aplicacion_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "perfil",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "perfil_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "aplicacion",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "aplicacion_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "calendario",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `origen` TEXT NOT NULL, `provider_calendar_id` INTEGER, `cuenta` TEXT, `nombre` TEXT NOT NULL, `color` INTEGER, `sincronizar` INTEGER NOT NULL, `ultima_sincronizacion` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origen",
+            "columnName": "origen",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "providerCalendarId",
+            "columnName": "provider_calendar_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "cuenta",
+            "columnName": "cuenta",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "color",
+            "columnName": "color",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sincronizar",
+            "columnName": "sincronizar",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ultimaSincronizacion",
+            "columnName": "ultima_sincronizacion",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_calendario_provider_calendar_id",
+            "unique": true,
+            "columnNames": [
+              "provider_calendar_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_calendario_provider_calendar_id` ON `${TABLE_NAME}` (`provider_calendar_id`)"
+          }
+        ]
+      },
+      {
+        "tableName": "evento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `calendario_id` INTEGER NOT NULL, `provider_event_id` INTEGER, `titulo` TEXT NOT NULL, `inicio` INTEGER NOT NULL, `fin` INTEGER NOT NULL, `zona_horaria` TEXT NOT NULL, `regla_recurrencia` TEXT, `es_inmediato` INTEGER NOT NULL, `es_uso_libre` INTEGER NOT NULL, `perfil_id` INTEGER, `modificado_localmente` INTEGER NOT NULL, `oculto` INTEGER NOT NULL, `sincronizado_en` INTEGER, FOREIGN KEY(`calendario_id`) REFERENCES `calendario`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`perfil_id`) REFERENCES `perfil`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "calendarioId",
+            "columnName": "calendario_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "providerEventId",
+            "columnName": "provider_event_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "titulo",
+            "columnName": "titulo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "inicio",
+            "columnName": "inicio",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fin",
+            "columnName": "fin",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zonaHoraria",
+            "columnName": "zona_horaria",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reglaRecurrencia",
+            "columnName": "regla_recurrencia",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "esInmediato",
+            "columnName": "es_inmediato",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "esUsoLibre",
+            "columnName": "es_uso_libre",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "perfilId",
+            "columnName": "perfil_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "modificadoLocalmente",
+            "columnName": "modificado_localmente",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "oculto",
+            "columnName": "oculto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sincronizadoEn",
+            "columnName": "sincronizado_en",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_evento_calendario_id_provider_event_id",
+            "unique": true,
+            "columnNames": [
+              "calendario_id",
+              "provider_event_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_evento_calendario_id_provider_event_id` ON `${TABLE_NAME}` (`calendario_id`, `provider_event_id`)"
+          },
+          {
+            "name": "index_evento_perfil_id",
+            "unique": false,
+            "columnNames": [
+              "perfil_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evento_perfil_id` ON `${TABLE_NAME}` (`perfil_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "calendario",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "calendario_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "perfil",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "perfil_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "excepcion_evento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`evento_id` INTEGER NOT NULL, `aplicacion_id` INTEGER NOT NULL, `agregada_en` INTEGER NOT NULL, PRIMARY KEY(`evento_id`, `aplicacion_id`), FOREIGN KEY(`evento_id`) REFERENCES `evento`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`aplicacion_id`) REFERENCES `aplicacion`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "eventoId",
+            "columnName": "evento_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aplicacionId",
+            "columnName": "aplicacion_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "agregadaEn",
+            "columnName": "agregada_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "evento_id",
+            "aplicacion_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_excepcion_evento_aplicacion_id",
+            "unique": false,
+            "columnNames": [
+              "aplicacion_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_excepcion_evento_aplicacion_id` ON `${TABLE_NAME}` (`aplicacion_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "evento",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "evento_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "aplicacion",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "aplicacion_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "limite_diario",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `aplicacion_id` INTEGER NOT NULL, `dia_semana` INTEGER NOT NULL, `minutos` INTEGER NOT NULL, FOREIGN KEY(`aplicacion_id`) REFERENCES `aplicacion`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aplicacionId",
+            "columnName": "aplicacion_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "diaSemana",
+            "columnName": "dia_semana",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minutos",
+            "columnName": "minutos",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_limite_diario_aplicacion_id_dia_semana",
+            "unique": true,
+            "columnNames": [
+              "aplicacion_id",
+              "dia_semana"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_limite_diario_aplicacion_id_dia_semana` ON `${TABLE_NAME}` (`aplicacion_id`, `dia_semana`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "aplicacion",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "aplicacion_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "ocurrencia_bloque",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `evento_id` INTEGER NOT NULL, `perfil_id` INTEGER, `inicio` INTEGER NOT NULL, `fin` INTEGER NOT NULL, `es_uso_libre` INTEGER NOT NULL, `estado` TEXT NOT NULL, `resultado` TEXT NOT NULL, `motivo` TEXT, `evaluado_en` INTEGER, FOREIGN KEY(`evento_id`) REFERENCES `evento`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`perfil_id`) REFERENCES `perfil`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eventoId",
+            "columnName": "evento_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "perfilId",
+            "columnName": "perfil_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "inicio",
+            "columnName": "inicio",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fin",
+            "columnName": "fin",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "esUsoLibre",
+            "columnName": "es_uso_libre",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resultado",
+            "columnName": "resultado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "motivo",
+            "columnName": "motivo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "evaluadoEn",
+            "columnName": "evaluado_en",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_ocurrencia_bloque_evento_id_inicio",
+            "unique": true,
+            "columnNames": [
+              "evento_id",
+              "inicio"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_ocurrencia_bloque_evento_id_inicio` ON `${TABLE_NAME}` (`evento_id`, `inicio`)"
+          },
+          {
+            "name": "index_ocurrencia_bloque_inicio_fin",
+            "unique": false,
+            "columnNames": [
+              "inicio",
+              "fin"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ocurrencia_bloque_inicio_fin` ON `${TABLE_NAME}` (`inicio`, `fin`)"
+          },
+          {
+            "name": "index_ocurrencia_bloque_estado",
+            "unique": false,
+            "columnNames": [
+              "estado"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ocurrencia_bloque_estado` ON `${TABLE_NAME}` (`estado`)"
+          },
+          {
+            "name": "index_ocurrencia_bloque_perfil_id",
+            "unique": false,
+            "columnNames": [
+              "perfil_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ocurrencia_bloque_perfil_id` ON `${TABLE_NAME}` (`perfil_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "evento",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "evento_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "perfil",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "perfil_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "cambio_programado",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `entidad` TEXT NOT NULL, `operacion` TEXT NOT NULL, `perfil_id` INTEGER, `aplicacion_id` INTEGER, `dia_semana` INTEGER, `campo` TEXT NOT NULL, `valor_anterior` TEXT, `valor_nuevo` TEXT, `solicitado_en` INTEGER NOT NULL, `aplica_en` INTEGER NOT NULL, `estado` TEXT NOT NULL, FOREIGN KEY(`perfil_id`) REFERENCES `perfil`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`aplicacion_id`) REFERENCES `aplicacion`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entidad",
+            "columnName": "entidad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "operacion",
+            "columnName": "operacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "perfilId",
+            "columnName": "perfil_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "aplicacionId",
+            "columnName": "aplicacion_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "diaSemana",
+            "columnName": "dia_semana",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "campo",
+            "columnName": "campo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valorAnterior",
+            "columnName": "valor_anterior",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "valorNuevo",
+            "columnName": "valor_nuevo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "solicitadoEn",
+            "columnName": "solicitado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aplicaEn",
+            "columnName": "aplica_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cambio_programado_estado_aplica_en",
+            "unique": false,
+            "columnNames": [
+              "estado",
+              "aplica_en"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cambio_programado_estado_aplica_en` ON `${TABLE_NAME}` (`estado`, `aplica_en`)"
+          },
+          {
+            "name": "index_cambio_programado_perfil_id",
+            "unique": false,
+            "columnNames": [
+              "perfil_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cambio_programado_perfil_id` ON `${TABLE_NAME}` (`perfil_id`)"
+          },
+          {
+            "name": "index_cambio_programado_aplicacion_id",
+            "unique": false,
+            "columnNames": [
+              "aplicacion_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cambio_programado_aplicacion_id` ON `${TABLE_NAME}` (`aplicacion_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "perfil",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "perfil_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "aplicacion",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "aplicacion_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "periodo_sin_datos",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `inicio` INTEGER NOT NULL, `fin` INTEGER, `motivo` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "inicio",
+            "columnName": "inicio",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fin",
+            "columnName": "fin",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "motivo",
+            "columnName": "motivo",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_periodo_sin_datos_inicio_fin",
+            "unique": false,
+            "columnNames": [
+              "inicio",
+              "fin"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_periodo_sin_datos_inicio_fin` ON `${TABLE_NAME}` (`inicio`, `fin`)"
+          }
+        ]
+      },
+      {
+        "tableName": "configuracion",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `perfil_predeterminado_id` INTEGER NOT NULL, `modo_estricto` INTEGER NOT NULL, `escala_grises` INTEGER NOT NULL, `opacidad_gris` REAL NOT NULL, `espera_friccion_seg` INTEGER NOT NULL, `sesion_autorizada_min` INTEGER NOT NULL, `onboarding_completo` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`perfil_predeterminado_id`) REFERENCES `perfil`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "perfilPredeterminadoId",
+            "columnName": "perfil_predeterminado_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modoEstricto",
+            "columnName": "modo_estricto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "escalaGrises",
+            "columnName": "escala_grises",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "opacidadGris",
+            "columnName": "opacidad_gris",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "esperaFriccionSeg",
+            "columnName": "espera_friccion_seg",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sesionAutorizadaMin",
+            "columnName": "sesion_autorizada_min",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "onboardingCompleto",
+            "columnName": "onboarding_completo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_configuracion_perfil_predeterminado_id",
+            "unique": false,
+            "columnNames": [
+              "perfil_predeterminado_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_configuracion_perfil_predeterminado_id` ON `${TABLE_NAME}` (`perfil_predeterminado_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "perfil",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "perfil_predeterminado_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '887210a49ac791c65289bb234c06a127')"
+    ]
+  }
+}
