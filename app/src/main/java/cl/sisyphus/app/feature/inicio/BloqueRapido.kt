@@ -104,12 +104,14 @@ class BloqueRapidoViewModel(
 
     fun elegirPerfil(id: Long) = _estado.update { it.copy(perfilId = id) }
 
-    fun empezar() {
+    /** [alIniciar] avisa a Inicio para que muestre el bloque de inmediato. */
+    fun empezar(alIniciar: () -> Unit = {}) {
         val e = _estado.value
         val perfil = e.perfiles.firstOrNull { it.id == e.perfilId } ?: return
         viewModelScope.launch {
             runCatching { planificador.iniciarBloqueRapido(e.duracion, perfil.id, perfil.nombre) }
                 .onSuccess { o ->
+                    alIniciar()
                     _estado.update {
                         it.copy(visible = false, toast = "Bloque rápido iniciado · termina ${Formatos.hora(Instant.ofEpochMilli(o.fin), reloj.zona())}")
                     }

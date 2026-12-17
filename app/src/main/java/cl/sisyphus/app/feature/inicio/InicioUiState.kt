@@ -69,7 +69,8 @@ object ConstructorInicio {
         cargando = false,
         fecha = Formatos.fechaLarga(ahora, zona),
         gamificacion = gamificacion,
-        enCurso = activas.firstOrNull()?.let { enCurso(it, ahora, zona) },
+        // P31: si hay un bloque rápido en curso se destaca, porque el usuario lo acaba de pedir.
+        enCurso = (activas.firstOrNull { it.esInmediato } ?: activas.firstOrNull())?.let { enCurso(it, ahora, zona) },
         enParalelo = (activas.size - 1).coerceAtLeast(0),
         despues = siguiente?.let { despues(it, ahora, zona) },
         modoEstricto = configuracion.modoEstricto,

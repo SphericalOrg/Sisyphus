@@ -39,7 +39,7 @@ fun InicioRuta(
         superpuesto = {
             Box(Modifier.fillMaxSize()) {
                 hoja.toast?.let { ToastBloqueRapido(it, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 8.dp)) }
-                if (hoja.visible) HojaBloqueRapido(hoja, rapido::cerrar, rapido::elegirDuracion, rapido::elegirPerfil, rapido::empezar)
+                if (hoja.visible) HojaBloqueRapido(hoja, rapido::cerrar, rapido::elegirDuracion, rapido::elegirPerfil, { rapido.empezar(vm::refrescar) })
             }
         },
     )

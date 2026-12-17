@@ -11,10 +11,13 @@ import cl.sisyphus.app.core.time.ticks
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 
 /**
@@ -30,7 +33,10 @@ class InicioViewModel(
     reloj: RelojConfiable,
     tick: Duration = 30.seconds,
 ) : ViewModel() {
-    val estado: StateFlow<InicioUiState> = reloj.ticks(tick)
+    /** Fuerza una lectura con la hora actual (p. ej. al iniciar un bloque rápido, sin esperar el próximo tick). */
+    private val refresco = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    val estado: StateFlow<InicioUiState> = merge(reloj.ticks(tick), refresco.map { reloj.ahora() })
         .flatMapLatest { ahora ->
             combine(
                 ocurrencias.activasEn(ahora),
@@ -43,4 +49,8 @@ class InicioViewModel(
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InicioUiState())
+
+    fun refrescar() {
+        refresco.tryEmit(Unit)
+    }
 }
