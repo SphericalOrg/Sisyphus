@@ -72,9 +72,13 @@ class AjustesYBloqueRapidoTest {
         db.close()
     }
 
-    private fun esperar() = repeat(5) {
-        ShadowLooper.idleMainLooper()
-        Thread.sleep(30)
+    /** Espera a que se cumpla [condicion] (Room responde en otro hilo; en una JVM fría tarda más de 150 ms). */
+    private fun esperarHasta(condicion: () -> Boolean) {
+        val limite = System.currentTimeMillis() + 5_000
+        while (!condicion() && System.currentTimeMillis() < limite) {
+            ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
     }
 
     private fun estricto() = runBlocking { db.configuracionDao().leer().modoEstricto }
@@ -82,22 +86,22 @@ class AjustesYBloqueRapidoTest {
     @Test
     fun encender_modo_estricto_es_inmediato_y_apagarlo_queda_programado() {
         val vm = AjustesViewModel(configuracion, perfiles, gestor, reloj)
-        esperar()
+        esperarHasta { vm.estado.value.perfilPredeterminado.isNotEmpty() }
         assertEquals("General", vm.estado.value.perfilPredeterminado)
 
         vm.cambiarModoEstricto(true)
-        esperar()
+        esperarHasta { vm.estado.value.modoEstricto }
         assertTrue(estricto())
         assertTrue(vm.estado.value.modoEstricto)
 
         vm.cambiarModoEstricto(false)
-        esperar()
+        esperarHasta { vm.estado.value.programado != null && vm.estado.value.pendientes.isNotEmpty() }
         assertTrue(estricto()) // sigue encendido hasta que venza la espera
         assertEquals("Modo estricto: encendido → apagado", vm.estado.value.programado?.titulo)
         assertEquals(1, vm.estado.value.pendientes.size)
 
         vm.cancelar(vm.estado.value.programado!!.id)
-        esperar()
+        esperarHasta { vm.estado.value.pendientes.isEmpty() }
         assertEquals(0, vm.estado.value.pendientes.size)
     }
 
@@ -105,9 +109,9 @@ class AjustesYBloqueRapidoTest {
     fun ajustes_muestra_el_cambio_pendiente() {
         val vm = AjustesViewModel(configuracion, perfiles, gestor, reloj)
         vm.cambiarModoEstricto(true)
-        esperar()
+        esperarHasta { estricto() }
         vm.cambiarModoEstricto(false)
-        esperar()
+        esperarHasta { vm.estado.value.pendientes.isNotEmpty() }
         val e = vm.estado.value
         regla.setContent { SisyphusTheme { AjustesScreen(e.copy(programado = null), {}, {}, {}, {}, {}) } }
         regla.onNodeWithText("Modo estricto: encendido → apagado").assertExists()
@@ -116,7 +120,7 @@ class AjustesYBloqueRapidoTest {
     @Test
     fun bloque_rapido_de_45_min_con_estudio() {
         val vm = BloqueRapidoViewModel(perfiles, configuracion, planificador, reloj)
-        esperar()
+        esperarHasta { vm.estado.value.perfiles.isNotEmpty() }
         assertEquals(PERFIL_GENERAL, vm.estado.value.perfilId) // predeterminado
         vm.abrir()
         vm.elegirPerfil(PERFIL_ESTUDIO)
@@ -129,7 +133,7 @@ class AjustesYBloqueRapidoTest {
         regla.onNodeWithTag("hoja_bloque_rapido").assertExists()
         regla.onNodeWithText("Sueño").assertExists()
         regla.onNodeWithText("Empezar ahora").performClick()
-        esperar()
+        esperarHasta { vm.estado.value.toast != null }
 
         assertFalse(vm.estado.value.visible)
         assertEquals("Bloque rápido iniciado · termina 15:55", vm.estado.value.toast)
