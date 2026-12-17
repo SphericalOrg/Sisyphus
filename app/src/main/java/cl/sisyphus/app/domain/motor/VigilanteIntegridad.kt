@@ -55,4 +55,13 @@ class VigilanteIntegridad(
     suspend fun permisoRevocado() = periodos.abrir(reloj.ahora(), MotivoSinDatos.PERMISO_REVOCADO)
 
     suspend fun permisoRestituido() = periodos.cerrarAbierto(reloj.ahora())
+
+    /**
+     * Se llama al abrir la app. Si el servicio de accesibilidad está apagado y alguna vez latió, el permiso fue
+     * revocado (CU-09 4b). Si nunca latió, el usuario aún no termina el Onboarding: no es un hueco.
+     */
+    suspend fun verificarPermiso(servicioActivo: Boolean) {
+        if (servicioActivo) return
+        if (almacen.leer() != null) permisoRevocado()
+    }
 }
