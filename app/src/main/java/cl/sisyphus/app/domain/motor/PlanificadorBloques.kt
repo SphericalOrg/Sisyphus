@@ -47,6 +47,9 @@ class PlanificadorBloques(
 ) {
     private val dao = db.ocurrenciaDao()
 
+    /** Margen para alarmas que llegan unos segundos antes (las exactas no siempre son al milisegundo). */
+    private val TOLERANCIA_ALARMA = java.time.Duration.ofMinutes(1)
+
     /** Devuelve cuántas ocurrencias nuevas se crearon. */
     suspend fun materializar(): Int {
         val ahora = reloj.ahora()
@@ -125,14 +128,19 @@ class PlanificadorBloques(
     /** Alarma de inicio (`BlockAlarmReceiver`). */
     suspend fun alIniciarBloque(id: Long) {
         val o = dao.porId(id) ?: return
+        if (o.inicio > limiteAlarmaTemprana()) return alarmas.programarInicio(id, Instant.ofEpochMilli(o.inicio)) // P35
         if (o.estado == PROGRAMADA) transicionar(id, EN_CURSO)
     }
 
     /** Alarma de fin. */
     suspend fun alTerminarBloque(id: Long) {
         val o = dao.porId(id) ?: return
+        // P35: una alarma que llega antes según el reloj confiable (hora cambiada a mano) no termina el bloque.
+        if (o.fin > limiteAlarmaTemprana()) return alarmas.programarFin(id, Instant.ofEpochMilli(o.fin))
         if (o.estado == PROGRAMADA || o.estado == EN_CURSO) transicionar(id, TERMINADA)
     }
+
+    private fun limiteAlarmaTemprana() = reloj.ahora().plus(TOLERANCIA_ALARMA).toEpochMilli()
 
     /**
      * Bloque rápido (CU-11): crea un evento inmediato en el calendario SISYPHUS (escritura en la tabla de Jun a través

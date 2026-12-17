@@ -64,7 +64,7 @@ class ContenedorApp(val context: Context) {
     val gamificacion: GamificacionContract by lazy { GamificacionProvisional() }
 
     // ── Francisco: motor ────────────────────────────────────────────────────────────────────────────────────
-    val alarmas: ProgramadorAlarmas by lazy { ProgramadorAlarmasAndroid(context) }
+    val alarmas: ProgramadorAlarmas by lazy { ProgramadorAlarmasAndroid(context, reloj) }
     val ocurrencias: OcurrenciasContract by lazy { OcurrenciasRepositorio(db.ocurrenciaDao()) }
     val configuracion: ConfiguracionContract by lazy { ConfiguracionRepositorio(db.configuracionDao()) }
     val periodosRepo: PeriodosSinDatosRepositorio by lazy { PeriodosSinDatosRepositorio(db, reloj) }
