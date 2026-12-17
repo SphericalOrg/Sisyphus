@@ -63,7 +63,7 @@ class IntegridadTest {
         periodos.reportar(t.plusSeconds(900), t.plusSeconds(1200), MotivoSinDatos.DISPOSITIVO_APAGADO) // contiguo
         val p = todos().single()
         assertEquals(t to t.plusSeconds(1200), p.inicio to p.fin)
-        assertEquals(MotivoSinDatos.SERVICIO_DETENIDO, p.motivo)
+        assertEquals(MotivoSinDatos.DISPOSITIVO_APAGADO, p.motivo) // P34: gana el motivo de mayor prioridad
     }
 
     @Test

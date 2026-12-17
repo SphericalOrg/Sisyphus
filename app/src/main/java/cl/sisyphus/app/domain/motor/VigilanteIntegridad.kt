@@ -8,6 +8,12 @@ import java.time.Instant
 /** Último latido del servicio de restricciones (en DataStore: es un valor técnico, no un dato del usuario). */
 data class Latido(val en: Instant, val conteoArranques: Int)
 
+/**
+ * Última vez que terminó el proceso de Sisyphus (`ApplicationExitInfo`). [porUsuario] es `true` cuando el usuario lo
+ * detuvo a propósito (Forzar detención, `REASON_USER_REQUESTED`), no cuando lo mató el sistema o una actualización.
+ */
+data class SalidaProceso(val en: Instant, val porUsuario: Boolean)
+
 interface AlmacenLatido {
     suspend fun leer(): Latido?
 
@@ -20,8 +26,8 @@ interface AlmacenLatido {
  *
  * - El servicio llama a [latir] cada [intervalo].
  * - Al arrancar el servicio se llama a [alArrancar]: si el último latido es más viejo que [tolerancia], hubo un
- *   hueco. Si cambió el número de arranques el motivo es DISPOSITIVO_APAGADO; si no, SERVICIO_DETENIDO (el sistema
- *   o el usuario mató el proceso).
+ *   hueco. Si cambió el número de arranques el motivo es DISPOSITIVO_APAGADO; si el usuario forzó la detención,
+ *   PERMISO_REVOCADO (P34); si no, SERVICIO_DETENIDO (lo mató el sistema).
  * - [permisoRevocado] / [permisoRestituido] abren y cierran un período PERMISO_REVOCADO (CU-09 4b).
  */
 class VigilanteIntegridad(
@@ -31,6 +37,7 @@ class VigilanteIntegridad(
     private val conteoArranques: () -> Int,
     val intervalo: Duration = Duration.ofSeconds(60),
     private val tolerancia: Duration = Duration.ofMinutes(2),
+    private val ultimaSalida: () -> SalidaProceso? = { null },
 ) {
     suspend fun latir() {
         almacen.guardar(Latido(reloj.ahora(), conteoArranques()))
@@ -43,10 +50,12 @@ class VigilanteIntegridad(
         latir()
         if (ultimo == null) return null // primera vez
         if (Duration.between(ultimo.en, ahora) <= tolerancia) return null
-        val motivo = if (ultimo.conteoArranques != conteoArranques()) {
-            MotivoSinDatos.DISPOSITIVO_APAGADO
-        } else {
-            MotivoSinDatos.SERVICIO_DETENIDO
+        val salida = ultimaSalida()
+        val motivo = when {
+            ultimo.conteoArranques != conteoArranques() -> MotivoSinDatos.DISPOSITIVO_APAGADO
+            // P34: Forzar detención después del último latido = el usuario desactivó Sisyphus.
+            salida != null && salida.porUsuario && !salida.en.isBefore(ultimo.en) -> MotivoSinDatos.PERMISO_REVOCADO
+            else -> MotivoSinDatos.SERVICIO_DETENIDO
         }
         periodos.reportar(ultimo.en, ahora, motivo)
         return motivo

@@ -1,5 +1,7 @@
 package cl.sisyphus.app.di
 
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.provider.Settings
 import cl.sisyphus.app.core.contracts.CalendarioContract
@@ -24,6 +26,9 @@ import cl.sisyphus.app.domain.uso.AplicadorLimiteDiario
 import cl.sisyphus.app.domain.uso.LimitesRepositorio
 import cl.sisyphus.app.domain.motor.AplicadorConfiguracion
 import cl.sisyphus.app.domain.motor.ArranqueMotor
+import cl.sisyphus.app.domain.motor.EvaluadorIntegridad
+import cl.sisyphus.app.domain.motor.SalidaProceso
+import java.time.Instant
 import cl.sisyphus.app.domain.motor.ConfiguracionRepositorio
 import cl.sisyphus.app.domain.motor.GestorCambiosImpl
 import cl.sisyphus.app.domain.motor.OcurrenciasRepositorio
@@ -83,11 +88,17 @@ class ContenedorApp(val context: Context) {
         )
     }
     val vigilante: VigilanteIntegridad by lazy {
-        VigilanteIntegridad(AlmacenLatidoDataStore(context.almacenTecnico), reloj, periodosRepo, {
-            Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
-        })
+        VigilanteIntegridad(
+            AlmacenLatidoDataStore(context.almacenTecnico), reloj, periodosRepo,
+            conteoArranques = { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0) },
+            ultimaSalida = {
+                context.getSystemService(ActivityManager::class.java)
+                    .getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull()
+                    ?.let { SalidaProceso(Instant.ofEpochMilli(it.timestamp), it.reason == ApplicationExitInfo.REASON_USER_REQUESTED) }
+            },
+        )
     }
-    val arranque: ArranqueMotor by lazy { ArranqueMotor(planificador, gestorCambios) }
+    val arranque: ArranqueMotor by lazy { ArranqueMotor(planificador, gestorCambios, EvaluadorIntegridad(db, reloj)) }
     /** Consumo (Alvaro) y autorizaciones (Felipe) usan sus valores provisionales por defecto (P23). */
     val observadorVentanas: ObservadorVentanas by lazy {
         ObservadorVentanas(context.packageName, catalogo, ocurrencias, perfiles, calendario, limites, configuracion, reloj)
