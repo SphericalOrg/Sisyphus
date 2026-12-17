@@ -22,6 +22,6 @@ object EjemplosInicio {
     val soloSiguiente = base.copy(despues = "Después: Trabajo en grupo · 17:00 · perfil General")
     val sinBloques = base
     val permisoRevocado = enCurso.copy(
-        aviso = AvisoUi("Sisyphus no está vigilando", "Falta un permiso desde las 14:50. Mientras tanto tus bloques no cuentan.", true),
+        aviso = AvisoUi("Sisyphus no está vigilando", "Está desactivado desde las 14:50. Los bloques de este tramo cuentan como incumplidos.", true),
     )
 }

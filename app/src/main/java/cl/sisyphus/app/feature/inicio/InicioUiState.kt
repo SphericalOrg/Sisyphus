@@ -118,18 +118,27 @@ object ConstructorInicio {
             return when (p.motivo) {
                 MotivoSinDatos.PERMISO_REVOCADO -> AvisoUi(
                     "Sisyphus no está vigilando",
-                    "Falta un permiso desde las ${Formatos.hora(p.inicio, zona)}. Mientras tanto tus bloques no cuentan.",
+                    "Está desactivado desde las ${Formatos.hora(p.inicio, zona)}. Los bloques de este tramo cuentan como incumplidos.",
                     grave = true,
                 )
                 else -> AvisoUi("Sisyphus está detenido", "Desde las ${Formatos.hora(p.inicio, zona)}.", grave = true)
             }
         }
         if (Duration.between(p.fin, ahora) > VIGENCIA_AVISO) return null
-        val motivo = if (p.motivo == MotivoSinDatos.DISPOSITIVO_APAGADO) "El teléfono estuvo apagado" else "Sisyphus estuvo detenido"
-        return AvisoUi(
-            "$motivo de ${Formatos.hora(p.inicio, zona)} a ${Formatos.hora(p.fin, zona)}",
-            "Ese tramo no cuenta como cumplido ni incumplido.",
-            grave = false,
-        )
+        val tramo = "de ${Formatos.hora(p.inicio, zona)} a ${Formatos.hora(p.fin, zona)}"
+        return when (p.motivo) {
+            // P34 opción B: desactivarlo es una decisión del usuario.
+            MotivoSinDatos.PERMISO_REVOCADO -> AvisoUi(
+                "Desactivaste Sisyphus $tramo",
+                "Si coincidió con un bloque, ese bloque cuenta como incumplido.",
+                grave = false,
+            )
+            MotivoSinDatos.DISPOSITIVO_APAGADO -> AvisoUi(
+                "El teléfono estuvo apagado $tramo", "Ese tramo no cuenta como cumplido ni incumplido.", grave = false,
+            )
+            MotivoSinDatos.SERVICIO_DETENIDO -> AvisoUi(
+                "Sisyphus estuvo detenido $tramo", "Ese tramo no cuenta como cumplido ni incumplido.", grave = false,
+            )
+        }
     }
 }
