@@ -52,6 +52,7 @@ import cl.sisyphus.app.core.database.perfiles.PerfilEntity
 abstract class SisyphusDatabase : RoomDatabase() {
     abstract fun aplicacionDao(): AplicacionDao
     abstract fun perfilDao(): PerfilDao
+    abstract fun usoPerfilDao(): cl.sisyphus.app.core.database.perfiles.UsoPerfilDao
     abstract fun calendarioDao(): CalendarioDao
     abstract fun limiteDiarioDao(): LimiteDiarioDao
     abstract fun ocurrenciaDao(): OcurrenciaDao
