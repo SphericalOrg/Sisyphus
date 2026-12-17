@@ -3,4 +3,6 @@
     <string name="day_today">Hoy</string>
     <string name="app_always_blocked">Siempre bloqueada</string>
     <string name="action_back">Volver</string>
+    <string name="accesibilidad_resumen">Detecta qué app abres para aplicar tus bloques y límites.</string>
+    <string name="accesibilidad_descripcion">Sisyphus usa este permiso solo para saber qué app está en primer plano y así aplicar tus perfiles, límites diarios y modo estricto. No lee el contenido de tu pantalla, no escribe por ti y no envía nada a internet.</string>
 </resources>
