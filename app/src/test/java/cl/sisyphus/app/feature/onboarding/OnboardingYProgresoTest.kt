@@ -20,10 +20,12 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.sisyphus.app.BuildConfig
 import cl.sisyphus.app.MainActivity
+import cl.sisyphus.app.testutil.EstadoOnboardingRule
 import cl.sisyphus.app.core.designsystem.Dimens
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
+import org.junit.rules.RuleChain
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -31,8 +33,10 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w360dp-h800dp-xxhdpi")
 @RunWith(AndroidJUnit4::class)
 class OnboardingYProgresoTest {
+    private val regla = createAndroidComposeRule<MainActivity>()
+
     @get:Rule
-    val regla = createAndroidComposeRule<MainActivity>()
+    val reglas = RuleChain.outerRule(EstadoOnboardingRule()).around(regla)
 
     @Before
     fun soloEnModoDemo() = assumeTrue(BuildConfig.MODO_DEMO)

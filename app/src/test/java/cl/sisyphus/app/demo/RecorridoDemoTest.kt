@@ -11,9 +11,11 @@ import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.sisyphus.app.BuildConfig
 import cl.sisyphus.app.MainActivity
+import cl.sisyphus.app.testutil.EstadoOnboardingRule
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
+import org.junit.rules.RuleChain
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -27,8 +29,10 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w411dp-h914dp-xxhdpi")
 @RunWith(AndroidJUnit4::class)
 class RecorridoDemoTest {
+    private val regla = createAndroidComposeRule<MainActivity>()
+
     @get:Rule
-    val regla = createAndroidComposeRule<MainActivity>()
+    val reglas = RuleChain.outerRule(EstadoOnboardingRule()).around(regla)
 
     @Before
     fun soloEnModoDemo() = assumeTrue("Compilado con sisyphus.modoDemo=false", BuildConfig.MODO_DEMO)

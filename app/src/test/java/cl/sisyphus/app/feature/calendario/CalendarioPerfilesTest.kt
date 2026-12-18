@@ -5,8 +5,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.sisyphus.app.BuildConfig
 import cl.sisyphus.app.MainActivity
+import cl.sisyphus.app.testutil.EstadoOnboardingRule
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
+import org.junit.rules.RuleChain
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -14,7 +16,10 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
 class CalendarioPerfilesTest {
-    @get:Rule val regla = createAndroidComposeRule<MainActivity>()
+    private val regla = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val reglas = RuleChain.outerRule(EstadoOnboardingRule()).around(regla)
 
     @Test
     fun editar_perfiles_desde_un_bloque_conserva_el_borrador_y_actualiza_el_selector() {

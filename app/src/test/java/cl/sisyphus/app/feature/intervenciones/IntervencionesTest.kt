@@ -19,11 +19,13 @@ import androidx.core.view.drawToBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.sisyphus.app.BuildConfig
 import cl.sisyphus.app.MainActivity
+import cl.sisyphus.app.testutil.EstadoOnboardingRule
 import cl.sisyphus.app.core.designsystem.Palette
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
+import org.junit.rules.RuleChain
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -32,7 +34,10 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h914dp-xxhdpi")
 class IntervencionesTest {
-    @get:Rule val regla = createAndroidComposeRule<MainActivity>()
+    private val regla = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val reglas = RuleChain.outerRule(EstadoOnboardingRule()).around(regla)
 
     @Before
     fun abrirDemo() {
