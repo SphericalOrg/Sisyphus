@@ -118,7 +118,9 @@ fun SisyphusBottomNavigation(selected: MainTab, onSelect: (MainTab) -> Unit, mod
     Row(
         modifier.fillMaxWidth().background(Palette.Background)
             .drawBehind { drawLine(Palette.Text100, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
-            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 24.dp),
+            // El fondo cubre la barra del sistema; el contenido queda sobre ella (3 botones o gestos).
+            .navigationBarsPadding()
+            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp),
     ) {
         MainTab.entries.forEach { tab ->
             val active = tab == selected

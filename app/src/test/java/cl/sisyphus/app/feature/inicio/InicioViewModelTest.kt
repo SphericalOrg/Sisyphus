@@ -17,6 +17,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -51,6 +52,30 @@ class InicioViewModelTest {
             reloj.avanzar(Duration.ofSeconds(60)) // 16:30: el bloque terminó
             advanceTimeBy(31_000)
             assertEquals(EstadoInicio.SIN_BLOQUES, awaitItem().estadoPrincipal)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun refrescar_muestra_un_bloque_rapido_sin_esperar_el_tick() = runTest(dispatcher) {
+        val fake = FakeOcurrencias(listOf(estudio))
+        val vm = InicioViewModel(fake, FakePeriodosSinDatos(), FakeConfiguracion(), GamificacionProvisional(), reloj, 30.seconds)
+        vm.estado.test {
+            awaitItem() // cargando
+            assertEquals(0, awaitItem().enParalelo)
+            reloj.avanzar(Duration.ofSeconds(5))
+            val rapido = estudio.copy(
+                id = 2, titulo = "Estudio (15 min)", esInmediato = true, inicio = reloj.ahora(), fin = reloj.ahora().plusSeconds(900),
+            )
+            fake.ocurrencias.value = listOf(estudio, rapido)
+            runCurrent() // sin avanzar el tiempo virtual
+            // Con la hora del tick anterior el bloque rápido aún no "empezó": no se ve.
+            assertEquals(0, vm.estado.value.enParalelo)
+            vm.refrescar()
+            runCurrent()
+            val e = vm.estado.value
+            assertEquals("Estudio (15 min)", e.enCurso?.titulo)
+            assertEquals(1, e.enParalelo)
             cancelAndIgnoreRemainingEvents()
         }
     }

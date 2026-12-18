@@ -156,4 +156,30 @@ class PlanificadorBloquesTest {
     fun bloque_rapido_sin_duracion_falla() = runTest {
         assertThrows(IllegalArgumentException::class.java) { kotlinx.coroutines.runBlocking { planificador.iniciarBloqueRapido(0, PERFIL_ESTUDIO, "Estudio") } }
     }
+
+    @Test
+    fun alarma_de_fin_adelantada_por_cambio_de_hora_no_termina_el_bloque() = runTest {
+        db.evento("Estudio", ms(2026, 9, 24, 14, 30), ms(2026, 9, 24, 16, 30))
+        planificador.materializar()
+        planificador.sincronizarEstados()
+        val id = dao.vigentes().single().id
+        alarmas.fines.clear()
+        // 15:10 según el reloj confiable: la alarma de las 16:30 llegó antes porque se adelantó la hora a mano.
+        planificador.alTerminarBloque(id)
+        assertEquals(EstadoOcurrencia.EN_CURSO, dao.porId(id)!!.estado)
+        assertEquals(local(2026, 9, 24, 16, 30), alarmas.fines[id]) // reprogramada
+
+        reloj.avanzar(Duration.ofMinutes(80)) // 16:30 de verdad
+        planificador.alTerminarBloque(id)
+        assertEquals(EstadoOcurrencia.TERMINADA, dao.porId(id)!!.estado)
+    }
+
+    @Test
+    fun alarma_de_inicio_adelantada_no_empieza_el_bloque() = runTest {
+        db.evento("Trabajo", ms(2026, 9, 24, 17, 0), ms(2026, 9, 24, 18, 0))
+        planificador.materializar()
+        val id = dao.vigentes().single().id
+        planificador.alIniciarBloque(id)
+        assertEquals(EstadoOcurrencia.PROGRAMADA, dao.porId(id)!!.estado)
+    }
 }

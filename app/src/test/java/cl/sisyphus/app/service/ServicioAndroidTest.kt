@@ -11,6 +11,7 @@ import cl.sisyphus.app.core.model.EstadoOcurrencia
 import cl.sisyphus.app.service.alarmas.AlarmaBloqueReceiver
 import cl.sisyphus.app.service.alarmas.ProgramadorAlarmasAndroid
 import cl.sisyphus.app.testutil.PERFIL_ESTUDIO
+import cl.sisyphus.app.testutil.RelojFalso
 import cl.sisyphus.app.testutil.evento
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
@@ -30,8 +31,13 @@ import org.robolectric.shadows.ShadowLooper
 class ServicioAndroidTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val am = context.getSystemService(AlarmManager::class.java)
-    private val alarmas = ProgramadorAlarmasAndroid(context)
-    private val t = Instant.parse("2026-09-24T19:30:00Z")
+    private val reloj = RelojFalso() // 15:10
+    private val arranque = 1_000_000L // elapsedRealtime simulado
+    private val alarmas = ProgramadorAlarmasAndroid(context, reloj) { arranque }
+    private val t = reloj.ahora().plusSeconds(20 * 60) // 15:30
+
+    /** Momento en elapsedRealtime en que debería sonar una alarma para el instante [i]. */
+    private fun transcurrido(i: Instant) = arranque + (i.toEpochMilli() - reloj.ahora().toEpochMilli())
 
     @Before
     fun exactas() = ShadowAlarmManager.setCanScheduleExactAlarms(true)
@@ -44,8 +50,9 @@ class ServicioAndroidTest {
         alarmas.programarFin(7, t.plusSeconds(3600))
         val l = programadas()
         assertEquals(2, l.size)
-        assertEquals(setOf(t.toEpochMilli(), t.toEpochMilli() + 3_600_000), l.map { it.triggerAtMs }.toSet())
-        assertTrue(l.all { it.isAllowWhileIdle && it.type == AlarmManager.RTC_WAKEUP })
+        assertEquals(setOf(transcurrido(t), transcurrido(t) + 3_600_000), l.map { it.triggerAtMs }.toSet())
+        // P35: tiempo desde el arranque, inmune a cambios manuales de la hora del sistema.
+        assertTrue(l.all { it.isAllowWhileIdle && it.type == AlarmManager.ELAPSED_REALTIME_WAKEUP })
 
         alarmas.cancelarOcurrencia(7)
         assertEquals(0, programadas().size)
@@ -55,7 +62,7 @@ class ServicioAndroidTest {
     fun reprogramar_la_misma_ocurrencia_reemplaza_la_alarma() {
         alarmas.programarFin(7, t)
         alarmas.programarFin(7, t.plusSeconds(600))
-        assertEquals(listOf(t.toEpochMilli() + 600_000), programadas().map { it.triggerAtMs })
+        assertEquals(listOf(transcurrido(t) + 600_000), programadas().map { it.triggerAtMs })
     }
 
     @Test
@@ -95,7 +102,8 @@ class ServicioAndroidTest {
         val c = (context as SisyphusApp).contenedor
         val ahora = c.reloj.ahora()
         val o = runBlocking {
-            c.db.evento("Estudio", ahora.minusSeconds(600).toEpochMilli(), ahora.plusSeconds(3600).toEpochMilli(), PERFIL_ESTUDIO)
+            // Termina en 20 s: dentro de la tolerancia de 1 min para alarmas que llegan un poco antes (P35).
+            c.db.evento("Estudio", ahora.minusSeconds(600).toEpochMilli(), ahora.plusSeconds(20).toEpochMilli(), PERFIL_ESTUDIO)
             c.arranque.ponerAlDia()
             c.db.ocurrenciaDao().vigentes().single()
         }
