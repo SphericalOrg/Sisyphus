@@ -1,0 +1,17 @@
+package cl.sisyphus.app.nav
+
+import kotlinx.serialization.Serializable
+
+// Ámbito: Francisco (navegación, Fase 1). Rutas type-safe de Navigation Compose.
+
+@Serializable data object RutaInicio
+
+@Serializable data object RutaCalendario
+
+@Serializable data object RutaReglas
+
+@Serializable data object RutaProgreso
+
+@Serializable data object RutaAjustes
+
+@Serializable data object RutaCambiosPendientes
