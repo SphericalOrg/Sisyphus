@@ -18,7 +18,7 @@ class NavegacionTest {
     @Test
     fun se_puede_llegar_a_las_cuatro_pestanas() {
         val calendario = if (BuildConfig.MODO_DEMO) "Jueves 24" else "Pendiente: Jun"
-        listOf("Calendario" to calendario, "Reglas" to "Perfiles y límites", "Progreso" to "Pendiente: Alvaro y Felipe")
+        listOf("Calendario" to calendario, "Reglas" to "Perfiles y límites", "Progreso" to "Rocky va subiendo")
             .forEach { (pestana, banner) ->
                 regla.onNodeWithText(pestana, useUnmergedTree = true).performClick()
                 regla.onNodeWithText(banner).assertExists()

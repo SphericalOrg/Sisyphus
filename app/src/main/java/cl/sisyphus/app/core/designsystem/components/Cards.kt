@@ -134,10 +134,12 @@ fun SisyphusDayIndicator(day: String, state: DayState, modifier: Modifier = Modi
         val base = Modifier.size(36.dp).clip(CircleShape)
         when (state) {
             DayState.Done -> Box(base.background(Palette.Accent), Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp), tint = Palette.Text) }
+                Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp), tint = Palette.Background) }
             DayState.Missed -> Box(base.background(Palette.Text100), Alignment.Center) {
                 Icon(painterResource(R.drawable.ic_close), null, Modifier.size(16.dp), tint = Palette.Text400) }
-            DayState.Today -> Box(base.border(2.dp, Palette.Primary, CircleShape))                      // inferido
+            DayState.Today -> Box(base.border(2.dp, Palette.Primary, CircleShape), Alignment.Center) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(Palette.Primary))
+            }
             DayState.Future -> Box(base.background(Palette.Text50).drawBehind {
                 drawCircle(Palette.Text200, size.minDimension / 2 - 0.5.dp.toPx(),
                     style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))) })
