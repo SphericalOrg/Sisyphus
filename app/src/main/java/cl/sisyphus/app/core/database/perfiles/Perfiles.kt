@@ -93,3 +93,13 @@ interface PerfilDao {
     @Query("DELETE FROM perfil_app WHERE perfil_id = :perfilId AND aplicacion_id = :aplicacionId")
     suspend fun eliminarRegla(perfilId: Long, aplicacionId: Long)
 }
+
+/** Lecturas de uso de un perfil que necesita el aplicador PERFIL ("eliminar un perfil en uso"). */
+@Dao
+interface UsoPerfilDao {
+    @Query(
+        """SELECT (SELECT COUNT(*) FROM evento WHERE perfil_id = :perfilId)
+                + (SELECT COUNT(*) FROM ocurrencia_bloque WHERE perfil_id = :perfilId AND estado IN ('PROGRAMADA','EN_CURSO'))""",
+    )
+    suspend fun usos(perfilId: Long): Int
+}
