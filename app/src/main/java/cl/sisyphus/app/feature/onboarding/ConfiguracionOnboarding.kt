@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -172,11 +171,7 @@ internal fun CalendarioOnboarding(
                 Modifier.toggleable(telefonoActivo, role = Role.Switch) { alSeleccionar(4) },
                 subtitle = "Eventos guardados en tu celular",
                 leadingIcon = R.drawable.figma_calendario_telefono,
-                trailing = {
-                    Box(Modifier.clearAndSetSemantics { }) {
-                        SisyphusToggle(telefonoActivo, onCheckedChange = null)
-                    }
-                },
+                trailing = { SisyphusToggle(telefonoActivo, onCheckedChange = null) },
             )
             SisyphusListRow(
                 "Calendario de Sisyphus",
@@ -211,7 +206,7 @@ private fun FilaFuente(fuente: Fuente, icono: Int, marcada: Boolean, alPulsar: (
     SisyphusListRow(
         fuente.nombre, Modifier.toggleable(marcada, role = Role.Checkbox) { alPulsar() },
         subtitle = fuente.descripcion, leadingIcon = icono,
-        trailing = { CasillaOnboarding(marcada) },
+        trailing = { SisyphusCheckbox(marcada, onCheckedChange = null) },
     )
 }
 
@@ -245,7 +240,7 @@ internal fun AppsOnboarding(
                     app, app.usoDiario,
                     Modifier.toggleable(marcada, role = Role.Checkbox) { alSeleccionar(app.id) },
                 ) {
-                    CasillaOnboarding(marcada)
+                    SisyphusCheckbox(marcada, onCheckedChange = null)
                 }
             }
         }
@@ -329,13 +324,6 @@ private fun PasoOnboarding(
 @Composable
 private fun TextoBody(texto: String) {
     Text(texto, style = SisyphusType.Body, color = Palette.Text600)
-}
-
-@Composable
-private fun CasillaOnboarding(marcada: Boolean) {
-    Box(Modifier.clearAndSetSemantics { }) {
-        SisyphusCheckbox(marcada, onCheckedChange = null)
-    }
 }
 
 @Composable

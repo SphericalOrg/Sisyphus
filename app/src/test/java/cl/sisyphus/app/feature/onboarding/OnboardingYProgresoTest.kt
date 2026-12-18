@@ -1,9 +1,12 @@
 package cl.sisyphus.app.feature.onboarding
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -13,9 +16,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.sisyphus.app.BuildConfig
 import cl.sisyphus.app.MainActivity
+import cl.sisyphus.app.core.designsystem.Dimens
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -57,14 +62,16 @@ class OnboardingYProgresoTest {
         pulsar("Usar otra cuenta")
         pulsar("Alex Rivera · Estudios")
         regla.onNodeWithText("alex.estudios@example.com").assertIsDisplayed()
-        regla.onNodeWithText("Personal").assertIsOn().performClick().assertIsOff()
-        regla.onNodeWithText("Cumpleaños").performScrollTo().assertIsOff().performClick().assertIsOn()
+        regla.onNodeWithText("Personal").assertIsOn().performTouchInput { click(center) }.assertIsOff()
+        regla.onNodeWithText("Cumpleaños").performScrollTo().assertIsOff().tocarControlFinal().assertIsOn()
+        regla.onNodeWithText("Calendario del teléfono").performScrollTo().assertIsOn().tocarControlFinal().assertIsOff()
         pulsar("Continuar")
 
         regla.onNodeWithText("Elige tus apps restringidas").assertIsDisplayed()
         regla.onNodeWithContentDescription("Volver").performClick()
         regla.onNodeWithText("Personal").assertIsOff()
         regla.onNodeWithText("Cumpleaños").assertIsOn()
+        regla.onNodeWithText("Calendario del teléfono").assertIsOff()
         regla.onNodeWithContentDescription("Volver").performClick()
         regla.onNodeWithText("Permitido").assertIsDisplayed()
         pulsar("Continuar")
@@ -73,7 +80,7 @@ class OnboardingYProgresoTest {
         regla.onNodeWithText("Instagram").assertIsOn()
         regla.onNodeWithContentDescription("Buscar apps").performTextInput("net")
         regla.onNodeWithText("Instagram").assertDoesNotExist()
-        regla.onNodeWithText("Netflix").assertIsOff().performClick().assertIsOn()
+        regla.onNodeWithText("Netflix").assertIsOff().tocarControlFinal().assertIsOn()
         regla.onNodeWithText("5 apps seleccionadas · puedes cambiarlas después").assertExists()
         regla.onNodeWithContentDescription("Limpiar búsqueda").performClick()
         regla.onNodeWithText("Netflix").performScrollTo().assertIsOn()
@@ -99,5 +106,9 @@ class OnboardingYProgresoTest {
 
     private fun pulsar(texto: String) {
         regla.onNodeWithText(texto).performClick()
+    }
+
+    private fun SemanticsNodeInteraction.tocarControlFinal() = performTouchInput {
+        click(Offset(right - (Dimens.Check / 2).toPx(), centerY))
     }
 }

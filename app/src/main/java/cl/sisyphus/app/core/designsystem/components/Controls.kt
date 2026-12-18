@@ -29,12 +29,17 @@ import cl.sisyphus.app.core.designsystem.*
 fun SisyphusToggle(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val track = when { checked && enabled -> Palette.Primary; checked -> Palette.Primary300; enabled -> Palette.Text200; else -> Palette.Text100 }
     val x by animateDpAsState(if (checked) 20.dp else 2.dp, label = "thumb")
+    val interaction = if (onCheckedChange != null) {
+        Modifier.toggleable(
+            value = checked, interactionSource = null, indication = ripple(),
+            enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange,
+        )
+    } else Modifier
     Box(
         modifier
             .then(if (onCheckedChange != null) Modifier.minimumInteractiveComponentSize() else Modifier)
             .size(Dimens.ToggleW, Dimens.ToggleH).clip(SisyphusShapes.Pill).background(track)
-            .toggleable(value = checked, interactionSource = remember { MutableInteractionSource() }, indication = ripple(),
-                enabled = enabled && onCheckedChange != null, role = Role.Switch, onValueChange = { onCheckedChange?.invoke(it) }),
+            .then(interaction),
     ) {
         Box(Modifier.offset(x, 2.dp).size(22.dp).shadowSegment(11.dp).clip(SisyphusShapes.Pill).background(Palette.Background))
     }
@@ -44,12 +49,18 @@ fun SisyphusToggle(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modi
 @Composable
 fun SisyphusCheckbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val bg = if (checked) (if (enabled) Palette.Primary else Palette.Primary300) else (if (enabled) Palette.Background else Palette.Text50)
+    val interaction = if (onCheckedChange != null) {
+        Modifier.toggleable(
+            value = checked, interactionSource = null, indication = ripple(),
+            enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange,
+        )
+    } else Modifier
     Box(
         modifier
             .then(if (onCheckedChange != null) Modifier.minimumInteractiveComponentSize() else Modifier)
             .size(Dimens.Check).clip(SisyphusShapes.Checkbox).background(bg)
             .then(if (!checked) Modifier.border(1.5.dp, if (enabled) Palette.Text300 else Palette.Text100, SisyphusShapes.Checkbox) else Modifier)
-            .toggleable(checked, remember { MutableInteractionSource() }, ripple(), enabled && onCheckedChange != null, Role.Checkbox) { onCheckedChange?.invoke(it) },
+            .then(interaction),
         contentAlignment = Alignment.Center,
     ) { if (checked) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(14.dp), tint = Palette.Background) }
 }
