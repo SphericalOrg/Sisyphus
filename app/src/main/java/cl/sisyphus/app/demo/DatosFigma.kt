@@ -36,6 +36,7 @@ object DatosFigma {
     const val YOUTUBE = 3L
     const val X = 4L
     const val WHATSAPP = 5L
+    const val NETFLIX = 6L
 
     val apps = listOf(
         AppInfo(INSTAGRAM, "com.instagram.android", "Instagram", esEsencial = false, restringida = true),
@@ -43,6 +44,42 @@ object DatosFigma {
         AppInfo(YOUTUBE, "com.google.android.youtube", "YouTube", esEsencial = false, restringida = true),
         AppInfo(X, "com.twitter.android", "X", esEsencial = false, restringida = true),
         AppInfo(WHATSAPP, "com.whatsapp", "WhatsApp", esEsencial = true, restringida = false),
+    )
+
+    data class AppOnboarding(val id: Long, val nombre: String, val iniciales: String, val usoDiario: String)
+
+    private fun appOnboarding(id: Long, iniciales: String, uso: String) =
+        AppOnboarding(id, apps.first { it.id == id }.nombre, iniciales, uso)
+
+    val appsOnboarding = listOf(
+        appOnboarding(INSTAGRAM, "IG", "2 h 10 min al día"),
+        appOnboarding(TIKTOK, "TT", "1 h 30 min al día"),
+        appOnboarding(YOUTUBE, "YT", "1 h al día"),
+        appOnboarding(X, "X", "40 min al día"),
+        AppOnboarding(NETFLIX, "Netflix", "NF", "25 min al día"),
+        appOnboarding(WHATSAPP, "WA", "1 h al día"),
+    )
+    val appsRestringidasOnboarding = apps.filter { it.restringida }.map { it.id }
+    val cuentasOnboarding = listOf(
+        "Alex Rivera" to "alex.rivera@gmail.com",
+        "Alex Rivera · Estudios" to "alex.estudios@example.com",
+    )
+
+    data class DiaProgreso(val dia: String, val minutos: Int)
+
+    val semanaProgreso = listOf(
+        DiaProgreso("Vie", 108), DiaProgreso("Sáb", 120), DiaProgreso("Dom", 96),
+        DiaProgreso("Lun", 84), DiaProgreso("Mar", 72), DiaProgreso("Mié", 60), DiaProgreso("Hoy", 48),
+    )
+    const val reduccionUsoSemanal = "35%"
+
+    data class UsoAppProgreso(val app: AppOnboarding, val detalle: String, val tendencia: String? = null, val baja: Boolean = true)
+
+    val usoPorAppProgreso = listOf(
+        UsoAppProgreso(appsOnboarding.first { it.id == INSTAGRAM }, "58 min al día", "22%"),
+        UsoAppProgreso(appsOnboarding.first { it.id == TIKTOK }, "25 min al día", "40%"),
+        UsoAppProgreso(appsOnboarding.first { it.id == YOUTUBE }, "17 min al día", "6%", baja = false),
+        UsoAppProgreso(appsOnboarding.first { it.id == X }, "Siempre bloqueada"),
     )
 
     /** Mismos perfiles que las semillas de la BD (ReglasIntegridad.SEMILLAS). */

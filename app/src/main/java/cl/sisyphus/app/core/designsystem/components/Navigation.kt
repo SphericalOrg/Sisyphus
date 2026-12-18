@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -180,21 +181,22 @@ fun SisyphusFlowScreen(
     step: Int,
     footer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    footerPadding: PaddingValues = PaddingValues(horizontal = Dimens.ScreenMargin, vertical = 16.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.fillMaxSize().background(Palette.Background).statusBarsPadding()) {
         Column(Modifier.padding(horizontal = Dimens.ScreenMargin).padding(top = 8.dp)) {
             topBar()
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(16.dp))
             SisyphusStepIndicator(step)
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(16.dp))
         }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dimens.ScreenMargin),
             verticalArrangement = Arrangement.spacedBy(Dimens.SectionGap),
             content = content,
         )
-        Box(Modifier.padding(horizontal = Dimens.ScreenMargin, vertical = 16.dp).navigationBarsPadding()) { footer() }
+        Box(Modifier.padding(footerPadding).navigationBarsPadding()) { footer() }
     }
 }
 
