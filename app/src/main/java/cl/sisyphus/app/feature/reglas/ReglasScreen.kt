@@ -39,7 +39,7 @@ import java.time.format.TextStyle
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 
-// Ámbito: Alvaro (provisional, pestaña Límites) y Jun (pestaña Perfiles, solo un aviso). La tarjeta de cambios
+// Ámbito: Alvaro (provisional, pestaña Límites) y Jun (pestaña Perfiles). La tarjeta de cambios
 // pendientes es de Francisco y se inserta aquí, como pide el wireframe `4 · Reglas`.
 
 class LimitesViewModel(limites: LimitesContract, reloj: RelojConfiable) : ViewModel() {
@@ -59,6 +59,7 @@ fun ReglasScreen(
     alVerTodosPendientes: () -> Unit,
     alAbrirLimite: (Long) -> Unit,
     pestanaInicial: Int = 1,
+    contenidoPerfiles: (@Composable () -> Unit)? = null,
 ) {
     var pestana by rememberSaveable { mutableIntStateOf(pestanaInicial) }
     SisyphusTabScreen(
@@ -68,7 +69,7 @@ fun ReglasScreen(
     ) {
         SisyphusSegmentedControl(listOf("Perfiles", "Límites"), pestana, { pestana = it })
         if (pestana == 0) {
-            SisyphusBanner(
+            if (contenidoPerfiles != null) contenidoPerfiles() else SisyphusBanner(
                 "Pendiente: Jun", "Lista de perfiles, detalle y nivel por app (CU-02).", R.drawable.ic_hourglass,
                 tone = BannerTone.Primary,
             )
@@ -112,6 +113,8 @@ fun ReglasRuta(
     alSeleccionarPestana: (MainTab) -> Unit,
     alVerTodosPendientes: () -> Unit,
     alAbrirLimite: (Long) -> Unit,
+    pestanaInicial: Int = 1,
+    contenidoPerfiles: (@Composable () -> Unit)? = null,
 ) {
     val limitesVm = viewModel { LimitesViewModel(contenedor.limites, contenedor.reloj) }
     val pendientesVm = viewModel { PendientesViewModel(contenedor.gestorCambios, contenedor.reloj) }
@@ -119,5 +122,6 @@ fun ReglasRuta(
     val pendientes by pendientesVm.pendientes.collectAsStateWithLifecycle()
     ReglasScreen(
         limitesVm.tituloDia, limites, pendientes, alSeleccionarPestana, pendientesVm::cancelar, alVerTodosPendientes, alAbrirLimite,
+        pestanaInicial, contenidoPerfiles,
     )
 }

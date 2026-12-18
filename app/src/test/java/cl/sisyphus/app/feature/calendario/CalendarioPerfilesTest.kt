@@ -1,0 +1,39 @@
+package cl.sisyphus.app.feature.calendario
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import cl.sisyphus.app.BuildConfig
+import cl.sisyphus.app.MainActivity
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w360dp-h800dp-xhdpi")
+class CalendarioPerfilesTest {
+    @get:Rule val regla = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun editar_perfiles_desde_un_bloque_conserva_el_borrador_y_actualiza_el_selector() {
+        assumeTrue(BuildConfig.MODO_DEMO)
+        regla.onNodeWithText("Calendario", useUnmergedTree = true).performClick()
+        regla.onNodeWithContentDescription("Nuevo bloque").performClick()
+        regla.onNode(hasSetTextAction()).performTextReplacement("Preparar exposición")
+        regla.onNodeWithTag("perfil_bloque").performScrollTo().performClick()
+        regla.onNodeWithText("Editar perfiles").performScrollTo().performClick()
+        regla.onNodeWithText("Nuevo perfil").performScrollTo().performClick()
+        regla.onNode(hasSetTextAction()).performTextReplacement("Presentación")
+        regla.onNodeWithText("Guardar perfil").performClick()
+        regla.onNodeWithText("Presentación").assertExists()
+        regla.runOnIdle { regla.activity.onBackPressedDispatcher.onBackPressed() }
+        regla.onNode(hasSetTextAction()).assertTextContains("Preparar exposición")
+        regla.onNodeWithTag("perfil_bloque").performScrollTo().performClick()
+        regla.onNodeWithText("Presentación").performScrollTo().performClick()
+        regla.onNodeWithText("Listo").performScrollTo().performClick()
+        regla.onNodeWithText("Guardar bloque").performClick()
+        regla.onNodeWithText("Preparar exposición").assert(hasText("Presentación"))
+    }
+}
