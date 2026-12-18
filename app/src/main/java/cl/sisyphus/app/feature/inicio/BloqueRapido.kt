@@ -25,6 +25,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.sisyphus.app.R
 import cl.sisyphus.app.core.contracts.ConfiguracionContract
+import cl.sisyphus.app.core.contracts.IniciadorBloqueRapido
 import cl.sisyphus.app.core.contracts.PerfilesContract
 import cl.sisyphus.app.core.designsystem.Palette
 import cl.sisyphus.app.core.designsystem.SisyphusType
@@ -41,8 +42,6 @@ import cl.sisyphus.app.core.model.NivelRestriccion
 import cl.sisyphus.app.core.model.PerfilResumen
 import cl.sisyphus.app.core.time.Formatos
 import cl.sisyphus.app.core.time.RelojConfiable
-import cl.sisyphus.app.domain.motor.PlanificadorBloques
-import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -79,7 +78,7 @@ fun PerfilResumen.descripcion(predeterminado: Boolean): String = when {
 class BloqueRapidoViewModel(
     private val perfiles: PerfilesContract,
     private val configuracion: ConfiguracionContract,
-    private val planificador: PlanificadorBloques,
+    private val iniciador: IniciadorBloqueRapido,
     private val reloj: RelojConfiable,
 ) : ViewModel() {
     private val _estado = MutableStateFlow(BloqueRapidoUi())
@@ -109,11 +108,11 @@ class BloqueRapidoViewModel(
         val e = _estado.value
         val perfil = e.perfiles.firstOrNull { it.id == e.perfilId } ?: return
         viewModelScope.launch {
-            runCatching { planificador.iniciarBloqueRapido(e.duracion, perfil.id, perfil.nombre) }
-                .onSuccess { o ->
+            runCatching { iniciador.iniciar(e.duracion, perfil.id, perfil.nombre) }
+                .onSuccess { fin ->
                     alIniciar()
                     _estado.update {
-                        it.copy(visible = false, toast = "Bloque rápido iniciado · termina ${Formatos.hora(Instant.ofEpochMilli(o.fin), reloj.zona())}")
+                        it.copy(visible = false, toast = "Bloque rápido iniciado · termina ${Formatos.hora(fin, reloj.zona())}")
                     }
                     delay(3_000)
                     _estado.update { it.copy(toast = null) }

@@ -12,12 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.sisyphus.app.core.designsystem.components.MainTab
-import cl.sisyphus.app.di.ContenedorApp
+import cl.sisyphus.app.di.Dependencias
 
 /** Ámbito: Francisco. Conecta [InicioScreen] con su ViewModel. */
 @Composable
 fun InicioRuta(
-    contenedor: ContenedorApp,
+    contenedor: Dependencias,
     alSeleccionarPestana: (MainTab) -> Unit,
     alAbrirAjustes: () -> Unit,
     alVerPerfil: (Long?) -> Unit,
@@ -26,7 +26,7 @@ fun InicioRuta(
         with(contenedor) { InicioViewModel(ocurrencias, periodos, configuracion, gamificacion, reloj) }
     }
     val rapido = viewModel {
-        with(contenedor) { BloqueRapidoViewModel(perfiles, configuracion, planificador, reloj) }
+        with(contenedor) { BloqueRapidoViewModel(perfiles, configuracion, bloqueRapido, reloj) }
     }
     val estado by vm.estado.collectAsStateWithLifecycle()
     val hoja by rapido.estado.collectAsStateWithLifecycle()

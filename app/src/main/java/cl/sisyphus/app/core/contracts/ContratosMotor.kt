@@ -90,3 +90,11 @@ interface ConfiguracionContract {
 
     suspend fun leer(): Configuracion
 }
+
+/**
+ * Bloque rápido (CU-11). Lo usa la hoja de Inicio. Implementación real: `PlanificadorBloques.comoIniciador()`;
+ * en modo demo, un fake en memoria. Devuelve el instante en que termina el bloque.
+ */
+fun interface IniciadorBloqueRapido {
+    suspend fun iniciar(duracionMin: Int, perfilId: Long, nombrePerfil: String): Instant
+}

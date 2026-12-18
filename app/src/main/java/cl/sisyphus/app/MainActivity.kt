@@ -24,16 +24,17 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = lightBarStyle,
             navigationBarStyle = lightBarStyle,
         )
-        val contenedor = (application as SisyphusApp).contenedor
+        val dependencias = (application as SisyphusApp).dependencias
         setContent {
             SisyphusTheme {
-                SisyphusNavHost(contenedor)
+                SisyphusNavHost(dependencias)
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        if (BuildConfig.MODO_DEMO) return // la demo no usa el motor: sin alarmas ni períodos sin datos
         val contenedor = (application as SisyphusApp).contenedor
         lifecycleScope.launch {
             // Respaldo de las alarmas: al volver a la app se ponen al día ocurrencias y cambios vencidos, y se

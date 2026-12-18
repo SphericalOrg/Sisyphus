@@ -40,7 +40,7 @@ import cl.sisyphus.app.core.model.OperacionCambio
 import cl.sisyphus.app.core.model.ResultadoPropuesta
 import cl.sisyphus.app.core.time.Formatos
 import cl.sisyphus.app.core.time.RelojConfiable
-import cl.sisyphus.app.di.ContenedorApp
+import cl.sisyphus.app.di.Dependencias
 import cl.sisyphus.app.domain.uso.AplicadorLimiteDiario
 import cl.sisyphus.app.domain.motor.DescriptorCambio
 import cl.sisyphus.app.feature.reglas.pendientes.CambioPendienteUi
@@ -181,7 +181,7 @@ fun LimiteDiarioScreen(
 }
 
 @Composable
-fun LimiteDiarioRuta(contenedor: ContenedorApp, aplicacionId: Long, alVolver: () -> Unit) {
+fun LimiteDiarioRuta(contenedor: Dependencias, aplicacionId: Long, alVolver: () -> Unit) {
     val vm = viewModel(key = "limite_$aplicacionId") {
         with(contenedor) { LimiteDiarioViewModel(aplicacionId, catalogo, limites, gestorCambios, reloj) }
     }

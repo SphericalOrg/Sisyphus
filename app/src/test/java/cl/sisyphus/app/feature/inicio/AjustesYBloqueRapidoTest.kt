@@ -16,6 +16,7 @@ import cl.sisyphus.app.domain.motor.ConfiguracionRepositorio
 import cl.sisyphus.app.domain.motor.GestorCambiosImpl
 import cl.sisyphus.app.domain.motor.ObservadorBloques
 import cl.sisyphus.app.domain.motor.PlanificadorBloques
+import cl.sisyphus.app.domain.motor.comoIniciador
 import cl.sisyphus.app.domain.motor.ProgramadorAlarmasEnMemoria
 import cl.sisyphus.app.domain.perfiles.CatalogoRepositorio
 import cl.sisyphus.app.domain.perfiles.PerfilesRepositorio
@@ -119,7 +120,7 @@ class AjustesYBloqueRapidoTest {
 
     @Test
     fun bloque_rapido_de_45_min_con_estudio() {
-        val vm = BloqueRapidoViewModel(perfiles, configuracion, planificador, reloj)
+        val vm = BloqueRapidoViewModel(perfiles, configuracion, planificador.comoIniciador(), reloj)
         esperarHasta { vm.estado.value.perfiles.isNotEmpty() }
         assertEquals(PERFIL_GENERAL, vm.estado.value.perfilId) // predeterminado
         vm.abrir()

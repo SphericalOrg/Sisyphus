@@ -7,7 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import cl.sisyphus.app.core.designsystem.components.MainTab
-import cl.sisyphus.app.di.ContenedorApp
+import cl.sisyphus.app.di.Dependencias
 import androidx.navigation.toRoute
 import cl.sisyphus.app.feature.inicio.AjustesRuta
 import cl.sisyphus.app.feature.inicio.InicioRuta
@@ -17,7 +17,7 @@ import cl.sisyphus.app.feature.reglas.ReglasRuta
 
 /** Ámbito: Francisco. Navegación con barra inferior (Inicio · Calendario · Reglas · Progreso) y destinos secundarios. */
 @Composable
-fun SisyphusNavHost(contenedor: ContenedorApp, nav: NavHostController = rememberNavController()) {
+fun SisyphusNavHost(contenedor: Dependencias, nav: NavHostController = rememberNavController()) {
     val alSeleccionar: (MainTab) -> Unit = { nav.irAPestana(it) }
     NavHost(navController = nav, startDestination = RutaInicio) {
         composable<RutaInicio> {

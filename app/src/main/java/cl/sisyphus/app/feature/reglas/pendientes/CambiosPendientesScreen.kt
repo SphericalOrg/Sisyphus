@@ -26,7 +26,7 @@ import cl.sisyphus.app.core.designsystem.SisyphusType
 import cl.sisyphus.app.core.designsystem.components.BannerTone
 import cl.sisyphus.app.core.designsystem.components.SisyphusBackTopBar
 import cl.sisyphus.app.core.designsystem.components.SisyphusBanner
-import cl.sisyphus.app.di.ContenedorApp
+import cl.sisyphus.app.di.Dependencias
 
 /** Ámbito: Francisco. Lista completa de cambios pendientes, agrupados por cuándo entran en vigor (CU-13). */
 @Composable
@@ -57,7 +57,7 @@ fun CambiosPendientesScreen(grupos: List<GrupoPendientes>, alVolver: () -> Unit,
 }
 
 @Composable
-fun CambiosPendientesRuta(contenedor: ContenedorApp, alVolver: () -> Unit) {
+fun CambiosPendientesRuta(contenedor: Dependencias, alVolver: () -> Unit) {
     val vm = viewModel { PendientesViewModel(contenedor.gestorCambios, contenedor.reloj) }
     val grupos by vm.grupos.collectAsStateWithLifecycle()
     CambiosPendientesScreen(grupos, alVolver, vm::cancelar)

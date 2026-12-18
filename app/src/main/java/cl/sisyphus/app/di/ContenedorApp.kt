@@ -9,6 +9,7 @@ import cl.sisyphus.app.core.contracts.CatalogoContract
 import cl.sisyphus.app.core.contracts.ConfiguracionContract
 import cl.sisyphus.app.core.contracts.GamificacionContract
 import cl.sisyphus.app.core.contracts.GestorCambios
+import cl.sisyphus.app.core.contracts.IniciadorBloqueRapido
 import cl.sisyphus.app.core.contracts.LimitesContract
 import cl.sisyphus.app.core.contracts.OcurrenciasContract
 import cl.sisyphus.app.core.contracts.PerfilesContract
@@ -34,6 +35,7 @@ import cl.sisyphus.app.domain.motor.GestorCambiosImpl
 import cl.sisyphus.app.domain.motor.OcurrenciasRepositorio
 import cl.sisyphus.app.domain.motor.PeriodosSinDatosRepositorio
 import cl.sisyphus.app.domain.motor.PlanificadorBloques
+import cl.sisyphus.app.domain.motor.comoIniciador
 import cl.sisyphus.app.domain.motor.ProgramadorAlarmas
 import cl.sisyphus.app.domain.motor.ObservadorVentanas
 import cl.sisyphus.app.domain.motor.VigilanteIntegridad
@@ -47,7 +49,7 @@ import cl.sisyphus.app.domain.perfiles.PerfilesRepositorio
  * Contenedor de dependencias manual (decisión P2: sin Hilt en el prototipo). Todo se crea de forma perezosa.
  * Cada bloque indica el ámbito del integrante dueño.
  */
-class ContenedorApp(val context: Context) {
+class ContenedorApp(val context: Context) : Dependencias {
     // ── Compartido ──────────────────────────────────────────────────────────────────────────────────────────
     val db: SisyphusDatabase by lazy { SisyphusDatabase.construir(context) }
 
@@ -55,27 +57,28 @@ class ContenedorApp(val context: Context) {
     val relojImpl: RelojConfiableImpl by lazy {
         RelojConfiableImpl(FuenteTiempoAndroid(context), AlmacenAnclaDataStore(context.almacenTecnico))
     }
-    val reloj: RelojConfiable get() = relojImpl
+    override val reloj: RelojConfiable get() = relojImpl
 
     // ── Jun (provisional) ───────────────────────────────────────────────────────────────────────────────────
     val calendario: CalendarioContract by lazy { CalendarioRepositorio(db.calendarioDao()) { reloj.zona() } }
-    val perfiles: PerfilesContract by lazy { PerfilesRepositorio(db.perfilDao()) }
-    val catalogo: CatalogoContract by lazy { CatalogoRepositorio(db.aplicacionDao()) }
+    override val perfiles: PerfilesContract by lazy { PerfilesRepositorio(db.perfilDao()) }
+    override val catalogo: CatalogoContract by lazy { CatalogoRepositorio(db.aplicacionDao()) }
 
     // ── Alvaro (provisional) ────────────────────────────────────────────────────────────────────────────────
-    val limites: LimitesContract by lazy { LimitesRepositorio(db.limiteDiarioDao()) }
+    override val limites: LimitesContract by lazy { LimitesRepositorio(db.limiteDiarioDao()) }
 
     // ── Felipe (provisional) ────────────────────────────────────────────────────────────────────────────────
-    val gamificacion: GamificacionContract by lazy { GamificacionProvisional() }
+    override val gamificacion: GamificacionContract by lazy { GamificacionProvisional() }
 
     // ── Francisco: motor ────────────────────────────────────────────────────────────────────────────────────
     val alarmas: ProgramadorAlarmas by lazy { ProgramadorAlarmasAndroid(context, reloj) }
-    val ocurrencias: OcurrenciasContract by lazy { OcurrenciasRepositorio(db.ocurrenciaDao()) }
-    val configuracion: ConfiguracionContract by lazy { ConfiguracionRepositorio(db.configuracionDao()) }
+    override val ocurrencias: OcurrenciasContract by lazy { OcurrenciasRepositorio(db.ocurrenciaDao()) }
+    override val configuracion: ConfiguracionContract by lazy { ConfiguracionRepositorio(db.configuracionDao()) }
     val periodosRepo: PeriodosSinDatosRepositorio by lazy { PeriodosSinDatosRepositorio(db, reloj) }
-    val periodos: PeriodosSinDatosContract get() = periodosRepo
+    override val periodos: PeriodosSinDatosContract get() = periodosRepo
     val planificador: PlanificadorBloques by lazy { PlanificadorBloques(db, calendario, reloj, alarmas) }
-    val gestorCambios: GestorCambios by lazy {
+    override val bloqueRapido: IniciadorBloqueRapido by lazy { planificador.comoIniciador() }
+    override val gestorCambios: GestorCambios by lazy {
         GestorCambiosImpl(
             db,
             listOf(

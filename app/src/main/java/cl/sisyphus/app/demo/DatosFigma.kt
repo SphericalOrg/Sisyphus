@@ -1,0 +1,114 @@
+package cl.sisyphus.app.demo
+
+import cl.sisyphus.app.core.model.AppInfo
+import cl.sisyphus.app.core.model.CambioPendiente
+import cl.sisyphus.app.core.model.Configuracion
+import cl.sisyphus.app.core.model.EntidadCambio
+import cl.sisyphus.app.core.model.EstadoOcurrencia
+import cl.sisyphus.app.core.model.InstanciaEvento
+import cl.sisyphus.app.core.model.NivelRestriccion
+import cl.sisyphus.app.core.model.OcurrenciaConDetalle
+import cl.sisyphus.app.core.model.OperacionCambio
+import cl.sisyphus.app.core.model.PerfilResumen
+import cl.sisyphus.app.core.model.ReglaApp
+import cl.sisyphus.app.core.model.ResultadoBloque
+import cl.sisyphus.app.core.model.TipoFriccion
+import cl.sisyphus.app.domain.uso.AplicadorLimiteDiario
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+/**
+ * Datos de ejemplo del prototipo de Figma (Wireframe-Sisyphus). La demo parte el jueves 24-09-2026 a las 15:10, la
+ * hora que muestran los cuadros, para que cada pantalla se vea igual que su cuadro.
+ */
+object DatosFigma {
+    val ZONA: ZoneId = ZoneId.of("America/Santiago")
+    val INICIO: Instant = hoy(15, 10)
+    const val JUEVES = 4
+
+    const val PERFIL_GENERAL = 1L
+    const val PERFIL_ESTUDIO = 2L
+    const val PERFIL_SUENO = 3L
+
+    const val INSTAGRAM = 1L
+    const val TIKTOK = 2L
+    const val YOUTUBE = 3L
+    const val X = 4L
+    const val WHATSAPP = 5L
+
+    val apps = listOf(
+        AppInfo(INSTAGRAM, "com.instagram.android", "Instagram", esEsencial = false, restringida = true),
+        AppInfo(TIKTOK, "com.zhiliaoapp.musically", "TikTok", esEsencial = false, restringida = true),
+        AppInfo(YOUTUBE, "com.google.android.youtube", "YouTube", esEsencial = false, restringida = true),
+        AppInfo(X, "com.twitter.android", "X", esEsencial = false, restringida = true),
+        AppInfo(WHATSAPP, "com.whatsapp", "WhatsApp", esEsencial = true, restringida = false),
+    )
+
+    /** Mismos perfiles que las semillas de la BD (ReglasIntegridad.SEMILLAS). */
+    val perfiles = listOf(
+        PerfilResumen(PERFIL_GENERAL, "General", "escudo", NivelRestriccion.PERMITIDA, appsBloqueadas = 0, appsConLimite = 0),
+        PerfilResumen(PERFIL_ESTUDIO, "Estudio", "estudio", NivelRestriccion.PERMITIDA, appsBloqueadas = 2, appsConLimite = 0),
+        PerfilResumen(PERFIL_SUENO, "Sueño", "luna", NivelRestriccion.BLOQUEO_TOTAL, appsBloqueadas = 0, appsConLimite = 0),
+    )
+
+    val reglas = mapOf(
+        PERFIL_ESTUDIO to mapOf(
+            INSTAGRAM to ReglaApp(INSTAGRAM, NivelRestriccion.BLOQUEO_TOTAL, null, null),
+            TIKTOK to ReglaApp(TIKTOK, NivelRestriccion.BLOQUEO_TOTAL, null, null),
+            YOUTUBE to ReglaApp(YOUTUBE, NivelRestriccion.FRICCION, null, TipoFriccion.ESPERA),
+        ),
+    )
+
+    /** Cuadro 4.5: Instagram 1 h de lunes a viernes y 2 h el fin de semana. Las demás, igual todos los días. */
+    val limites: Map<Pair<Long, Int>, Int> = buildMap {
+        (1..7).forEach { dia ->
+            put(INSTAGRAM to dia, if (dia <= 5) 60 else 120)
+            put(TIKTOK to dia, 30)
+            put(YOUTUBE to dia, 45)
+            put(X to dia, 0)
+        }
+    }
+
+    /** Cuadro 4.4: consumo de hoy. */
+    val consumoHoy = mapOf(INSTAGRAM to 48, TIKTOK to 5, YOUTUBE to 45)
+
+    val eventos = listOf(
+        InstanciaEvento(1, "Estudio para certamen", hoy(14, 30), hoy(16, 30), PERFIL_ESTUDIO, esUsoLibre = false),
+        InstanciaEvento(2, "Trabajo en grupo", hoy(17, 0), hoy(18, 30), PERFIL_GENERAL, esUsoLibre = false),
+    )
+
+    /** Cuadro 2.1: bloque en curso con 2 excepciones y el siguiente a las 17:00. */
+    val ocurrencias = listOf(
+        OcurrenciaConDetalle(
+            1, 1, "Estudio para certamen", PERFIL_ESTUDIO, "Estudio", "estudio", hoy(14, 30), hoy(16, 30),
+            esUsoLibre = false, esInmediato = false, EstadoOcurrencia.EN_CURSO, ResultadoBloque.PENDIENTE, excepciones = 2,
+        ),
+        OcurrenciaConDetalle(
+            2, 2, "Trabajo en grupo", PERFIL_GENERAL, "General", "escudo", hoy(17, 0), hoy(18, 30),
+            esUsoLibre = false, esInmediato = false, EstadoOcurrencia.PROGRAMADA, ResultadoBloque.PENDIENTE, excepciones = 0,
+        ),
+    )
+
+    /** Cuadro 4.4: "Instagram: 1 h → 1,5 h los jueves · Se aplica mañana". */
+    val pendientes = listOf(
+        CambioPendiente(
+            1, EntidadCambio.LIMITE_DIARIO, OperacionCambio.MODIFICAR, AplicadorLimiteDiario.CAMPO_MINUTOS,
+            valorAnterior = "60", valorNuevo = "90", nombreApp = "Instagram", nombrePerfil = null, diaSemana = JUEVES,
+            solicitadoEn = hoy(14, 0), aplicaEn = LocalDateTime.of(2026, 9, 25, 0, 0).atZone(ZONA).toInstant(),
+        ),
+    )
+
+    /** Cuadro 2.4: modo estricto y escala de grises apagados, perfil predeterminado General. */
+    val configuracion = Configuracion(
+        perfilPredeterminadoId = PERFIL_GENERAL,
+        modoEstricto = false,
+        escalaGrises = false,
+        opacidadGris = 0.6f,
+        esperaFriccionSeg = 3,
+        sesionAutorizadaMin = 5,
+        onboardingCompleto = true,
+    )
+
+    private fun hoy(h: Int, m: Int): Instant = LocalDateTime.of(2026, 9, 24, h, m).atZone(ZONA).toInstant()
+}

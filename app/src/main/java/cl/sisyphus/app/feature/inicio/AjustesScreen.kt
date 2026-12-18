@@ -42,7 +42,7 @@ import cl.sisyphus.app.core.model.EntidadCambio
 import cl.sisyphus.app.core.model.OperacionCambio
 import cl.sisyphus.app.core.model.ResultadoPropuesta
 import cl.sisyphus.app.core.time.RelojConfiable
-import cl.sisyphus.app.di.ContenedorApp
+import cl.sisyphus.app.di.Dependencias
 import cl.sisyphus.app.domain.motor.AplicadorConfiguracion
 import cl.sisyphus.app.feature.reglas.pendientes.CambioPendienteUi
 import cl.sisyphus.app.feature.reglas.pendientes.DialogoCambioProgramado
@@ -166,7 +166,7 @@ fun AjustesScreen(
 }
 
 @Composable
-fun AjustesRuta(contenedor: ContenedorApp, alVolver: () -> Unit, extras: @Composable () -> Unit = {}) {
+fun AjustesRuta(contenedor: Dependencias, alVolver: () -> Unit, extras: @Composable () -> Unit = {}) {
     val vm = viewModel { with(contenedor) { AjustesViewModel(configuracion, perfiles, gestorCambios, reloj) } }
     val e by vm.estado.collectAsStateWithLifecycle()
     AjustesScreen(e, alVolver, vm::cambiarModoEstricto, vm::cambiarEscalaGrises, vm::cerrarDialogo, vm::cancelar, extras)

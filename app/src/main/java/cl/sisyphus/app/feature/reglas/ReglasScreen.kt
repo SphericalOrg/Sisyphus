@@ -31,7 +31,7 @@ import cl.sisyphus.app.core.designsystem.components.UsageState
 import cl.sisyphus.app.core.model.LimiteApp
 import cl.sisyphus.app.core.time.Formatos
 import cl.sisyphus.app.core.time.RelojConfiable
-import cl.sisyphus.app.di.ContenedorApp
+import cl.sisyphus.app.di.Dependencias
 import cl.sisyphus.app.feature.reglas.pendientes.CambioPendienteUi
 import cl.sisyphus.app.feature.reglas.pendientes.PendientesViewModel
 import cl.sisyphus.app.feature.reglas.pendientes.TarjetaCambioPendiente
@@ -108,7 +108,7 @@ fun ReglasScreen(
 
 @Composable
 fun ReglasRuta(
-    contenedor: ContenedorApp,
+    contenedor: Dependencias,
     alSeleccionarPestana: (MainTab) -> Unit,
     alVerTodosPendientes: () -> Unit,
     alAbrirLimite: (Long) -> Unit,

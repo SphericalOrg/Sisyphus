@@ -20,6 +20,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Modo demo (presentación del 18-12-2026): las pantallas usan fakes con los datos de Figma en vez de Room y
+        // el motor. Se cambia en gradle.properties o con -Psisyphus.modoDemo=false.
+        val modoDemo = providers.gradleProperty("sisyphus.modoDemo").orElse("true").get().toBoolean()
+        buildConfigField("boolean", "MODO_DEMO", modoDemo.toString())
     }
 
     buildTypes {
@@ -36,6 +41,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests {

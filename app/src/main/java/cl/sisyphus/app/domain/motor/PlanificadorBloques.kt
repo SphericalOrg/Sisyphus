@@ -2,6 +2,7 @@ package cl.sisyphus.app.domain.motor
 
 import androidx.room.withTransaction
 import cl.sisyphus.app.core.contracts.CalendarioContract
+import cl.sisyphus.app.core.contracts.IniciadorBloqueRapido
 import cl.sisyphus.app.core.database.SisyphusDatabase
 import cl.sisyphus.app.core.database.motor.OcurrenciaBloqueEntity
 import cl.sisyphus.app.core.model.EstadoOcurrencia
@@ -180,4 +181,9 @@ class PlanificadorBloques(
             PROGRAMADA -> Unit
         }
     }
+}
+
+/** Adapta el planificador real al contrato que usa la hoja de Bloque rápido. */
+fun PlanificadorBloques.comoIniciador() = IniciadorBloqueRapido { duracionMin, perfilId, nombrePerfil ->
+    Instant.ofEpochMilli(iniciarBloqueRapido(duracionMin, perfilId, nombrePerfil).fin)
 }
