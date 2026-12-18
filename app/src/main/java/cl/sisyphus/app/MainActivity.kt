@@ -1,14 +1,13 @@
 package cl.sisyphus.app
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import cl.sisyphus.app.core.designsystem.Palette
 import cl.sisyphus.app.core.designsystem.SisyphusTheme
 import cl.sisyphus.app.nav.SisyphusNavHost
 import cl.sisyphus.app.service.restricciones.SisyphusAccessibilityService
@@ -16,10 +15,8 @@ import cl.sisyphus.app.service.restricciones.SisyphusAccessibilityService
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val lightBarStyle = SystemBarStyle.light(
-            Palette.Background.toArgb(),
-            Palette.Background.toArgb(),
-        )
+        // Cada pantalla pinta su propio fondo hasta los bordes de la ventana.
+        val lightBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(
             statusBarStyle = lightBarStyle,
             navigationBarStyle = lightBarStyle,
