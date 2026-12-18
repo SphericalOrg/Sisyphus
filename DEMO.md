@@ -8,6 +8,6 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 ./gradlew -Psisyphus.modoDemo=true :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-La app arranca en **Inicio**. Abre el engranaje de **Ajustes**, baja hasta **Ver onboarding** y recorre las seis pantallas. **Listo** vuelve a Inicio. Puedes volver a abrir el recorrido desde Ajustes para restablecer sus selecciones de ejemplo.
+En la primera apertura de una instalación con datos nuevos, la app muestra las seis pantallas del **onboarding**. **Listo** guarda localmente su finalización y lleva a Inicio; en las siguientes aperturas se entra directamente en Inicio. Si sales antes de terminarlo, vuelve a mostrarse al abrir la app. Puedes repetirlo desde **Inicio → Ajustes → Ver onboarding** sin cambiar el indicador de finalización. Solo el indicador persiste; los permisos y las selecciones siguen siendo de ejemplo. En modo producción se conserva el arranque en Inicio hasta implementar la gestión de permisos reales.
 
 Abre **Progreso** en la barra inferior para ver a Rocky, la racha semanal y el uso de muestra.

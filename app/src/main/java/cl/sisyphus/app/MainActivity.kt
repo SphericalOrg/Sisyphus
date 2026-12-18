@@ -6,9 +6,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import cl.sisyphus.app.core.designsystem.SisyphusTheme
+import cl.sisyphus.app.feature.onboarding.FlujoOnboarding
+import cl.sisyphus.app.feature.onboarding.PreferenciasOnboarding
 import cl.sisyphus.app.nav.SisyphusNavHost
 import cl.sisyphus.app.service.restricciones.SisyphusAccessibilityService
 
@@ -22,9 +28,24 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = lightBarStyle,
         )
         val dependencias = (application as SisyphusApp).dependencias
+        val preferenciasOnboarding = PreferenciasOnboarding(this)
         setContent {
             SisyphusTheme {
-                SisyphusNavHost(dependencias)
+                // El onboarding de la demo no solicita permisos reales. No se muestra en producción.
+                var onboardingPendiente by rememberSaveable {
+                    mutableStateOf(BuildConfig.MODO_DEMO && !preferenciasOnboarding.completado())
+                }
+                if (onboardingPendiente) {
+                    FlujoOnboarding(
+                        alSalir = { finish() },
+                        alCompletar = {
+                            preferenciasOnboarding.marcarCompletado()
+                            onboardingPendiente = false
+                        },
+                    )
+                } else {
+                    SisyphusNavHost(dependencias)
+                }
             }
         }
     }

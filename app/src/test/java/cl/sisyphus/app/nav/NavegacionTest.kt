@@ -6,14 +6,18 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cl.sisyphus.app.MainActivity
+import cl.sisyphus.app.testutil.EstadoOnboardingRule
 import org.junit.Rule
+import org.junit.rules.RuleChain
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class NavegacionTest {
+    private val regla = createAndroidComposeRule<MainActivity>()
+
     @get:Rule
-    val regla = createAndroidComposeRule<MainActivity>()
+    val reglas = RuleChain.outerRule(EstadoOnboardingRule()).around(regla)
 
     @Test
     fun se_puede_llegar_a_las_cuatro_pestanas() {
