@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -21,6 +22,8 @@ import cl.sisyphus.app.domain.gamificacion.GamificacionProvisional
 import androidx.navigation.toRoute
 import cl.sisyphus.app.feature.inicio.AjustesRuta
 import cl.sisyphus.app.feature.inicio.InicioRuta
+import cl.sisyphus.app.feature.intervenciones.AccesoIntervenciones
+import cl.sisyphus.app.feature.intervenciones.DemoIntervenciones
 import cl.sisyphus.app.feature.onboarding.FlujoOnboarding
 import cl.sisyphus.app.feature.progreso.ProgresoScreen
 import cl.sisyphus.app.feature.reglas.pendientes.CambiosPendientesRuta
@@ -56,10 +59,19 @@ fun SisyphusNavHost(contenedor: Dependencias, nav: NavHostController = rememberN
                         onClick = { nav.navigate(RutaOnboarding) },
                         trailing = { RowChevron() },
                     )
+                    AccesoIntervenciones {
+                        nav.navigate(RutaIntervenciones) {
+                            popUpTo<RutaInicio>()
+                            launchSingleTop = true
+                        }
+                    }
                 }
             }
         }
         if (BuildConfig.MODO_DEMO) {
+            composable<RutaIntervenciones> {
+                DemoIntervenciones(alSeleccionar)
+            }
             composable<RutaOnboarding> {
                 FlujoOnboarding(
                     alSalir = { nav.popBackStack() },
@@ -102,9 +114,15 @@ private fun MainTab.ruta(): Any = when (this) {
 
 /** Cambia de pestaña sin apilar destinos y conservando el estado de cada pestaña. */
 fun NavHostController.irAPestana(tab: MainTab) {
+    // La demo es temporal. Nunca debe restaurarse al volver a otra pestaña.
+    val desdeDemo = currentDestination?.hasRoute<RutaIntervenciones>() == true
+    if (tab == MainTab.Inicio) {
+        popBackStack<RutaInicio>(inclusive = false, saveState = !desdeDemo)
+        return
+    }
     navigate(tab.ruta()) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        popUpTo(graph.findStartDestination().id) { saveState = !desdeDemo }
         launchSingleTop = true
-        restoreState = true
+        restoreState = !desdeDemo
     }
 }

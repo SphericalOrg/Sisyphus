@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object RutaAjustes
 
 @Serializable internal data object RutaOnboarding
+@Serializable internal data object RutaIntervenciones
 
 @Serializable data object RutaCambiosPendientes
 
