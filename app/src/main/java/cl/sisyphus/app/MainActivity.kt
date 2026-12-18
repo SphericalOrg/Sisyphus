@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import cl.sisyphus.app.core.designsystem.Palette
 import cl.sisyphus.app.core.designsystem.SisyphusTheme
 import cl.sisyphus.app.nav.SisyphusNavHost
+import cl.sisyphus.app.service.restricciones.SisyphusAccessibilityService
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,12 +25,21 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = lightBarStyle,
         )
         val contenedor = (application as SisyphusApp).contenedor
-        // Respaldo de las alarmas: al abrir la app se ponen al día ocurrencias y cambios vencidos.
-        lifecycleScope.launch { contenedor.arranque.ponerAlDia() }
         setContent {
             SisyphusTheme {
                 SisyphusNavHost(contenedor)
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val contenedor = (application as SisyphusApp).contenedor
+        lifecycleScope.launch {
+            // Respaldo de las alarmas: al volver a la app se ponen al día ocurrencias y cambios vencidos.
+            contenedor.arranque.ponerAlDia()
+            // CU-09 4b: si el usuario apagó el servicio de accesibilidad, se abre un período sin datos.
+            contenedor.vigilante.verificarPermiso(SisyphusAccessibilityService.estaActivo(this@MainActivity))
         }
     }
 }

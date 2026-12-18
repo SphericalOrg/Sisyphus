@@ -15,4 +15,13 @@ class ArranqueMotor(
         planificador.materializar()
         planificador.sincronizarEstados()
     }
+
+    /**
+     * Tras reiniciar el teléfono o cambiar la hora: AlarmManager perdió (o tiene corridas) todas las alarmas, así que
+     * se vuelven a programar desde la BD (plan personal §5.4).
+     */
+    suspend fun reprogramarTodo() {
+        ponerAlDia()
+        planificador.reprogramarAlarmas()
+    }
 }

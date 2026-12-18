@@ -1,6 +1,8 @@
 package cl.sisyphus.app.feature.inicio
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -80,7 +82,6 @@ class AjustesYBloqueRapidoTest {
     @Test
     fun encender_modo_estricto_es_inmediato_y_apagarlo_queda_programado() {
         val vm = AjustesViewModel(configuracion, perfiles, gestor, reloj)
-        regla.setContent { SisyphusTheme { AjustesScreen(vm.estado.value, {}, vm::cambiarModoEstricto, vm::cambiarEscalaGrises, vm::cerrarDialogo, vm::cancelar) } }
         esperar()
         assertEquals("General", vm.estado.value.perfilPredeterminado)
 
@@ -121,7 +122,10 @@ class AjustesYBloqueRapidoTest {
         vm.elegirPerfil(PERFIL_ESTUDIO)
         assertEquals("Terminará a las 15:55", vm.estado.value.terminaA)
 
-        regla.setContent { SisyphusTheme { HojaBloqueRapido(vm.estado.value, {}, vm::elegirDuracion, vm::elegirPerfil, vm::empezar) } }
+        regla.setContent {
+            val e by vm.estado.collectAsState()
+            SisyphusTheme { HojaBloqueRapido(e, {}, vm::elegirDuracion, vm::elegirPerfil, vm::empezar) }
+        }
         regla.onNodeWithTag("hoja_bloque_rapido").assertExists()
         regla.onNodeWithText("Sueño").assertExists()
         regla.onNodeWithText("Empezar ahora").performClick()
