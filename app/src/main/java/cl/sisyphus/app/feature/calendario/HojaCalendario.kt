@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -18,14 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cl.sisyphus.app.R
 import cl.sisyphus.app.core.designsystem.*
 import cl.sisyphus.app.core.designsystem.components.*
-import cl.sisyphus.app.feature.reglas.perfiles.AppUi
-import cl.sisyphus.app.feature.reglas.perfiles.EstadoPerfiles
-import cl.sisyphus.app.feature.reglas.perfiles.PerfilUi
+import cl.sisyphus.app.demo.DatosFigma
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,12 +42,12 @@ internal fun HojaCalendario(alCerrar: () -> Unit, contenido: @Composable () -> U
 
 @Composable
 internal fun ElegirPerfil(
-    perfiles: List<PerfilUi>,
+    perfiles: List<PerfilCalendarioUi>,
     perfilId: Long,
     alConfirmar: (Long) -> Unit,
     alEditar: () -> Unit,
 ) {
-    var seleccion by remember { mutableLongStateOf(perfilId) }
+    var seleccion by remember(perfilId) { mutableLongStateOf(perfilId) }
     Column(
         Modifier.fillMaxWidth().background(Palette.Background, SisyphusShapes.Sheet)
             .padding(horizontal = Dimens.ScreenMargin).padding(top = 8.dp, bottom = 24.dp),
@@ -101,17 +101,22 @@ internal fun ElegirPerfil(
 }
 
 @Composable
-internal fun ElegirExcepciones(apps: List<AppUi>, actuales: Set<Long>, alConfirmar: (Set<Long>) -> Unit) {
-    var seleccion by remember { mutableStateOf(actuales) }
+internal fun ElegirExcepciones(apps: List<AppCalendarioUi>, actuales: Set<Long>, alConfirmar: (Set<Long>) -> Unit) {
+    var seleccion by remember(actuales) { mutableStateOf(actuales) }
+    val candidatas = remember(apps) { apps.filterNot { it.esEsencial } }
     SisyphusSheetContent(
         "Excepciones", "Elige las apps que seguirán disponibles durante el bloque.",
         "Listo", { alConfirmar(seleccion) },
     ) {
-        apps.forEach { app ->
+        candidatas.forEach { app ->
             val activa = app.id in seleccion
             val alternar = { seleccion = if (activa) seleccion - app.id else seleccion + app.id }
-            SisyphusListRow(app.nombre, subtitle = app.categoria, onClick = alternar) {
-                SisyphusCheckbox(activa, { alternar() })
+            SisyphusListRow(
+                app.nombre,
+                modifier = Modifier.toggleable(value = activa, role = Role.Checkbox, onValueChange = { alternar() }),
+                subtitle = app.categoria,
+            ) {
+                SisyphusCheckbox(activa, onCheckedChange = null, modifier = Modifier.clearAndSetSemantics {})
             }
         }
     }
@@ -122,7 +127,9 @@ internal fun ElegirExcepciones(apps: List<AppUi>, actuales: Set<Long>, alConfirm
 private fun ElegirPerfilPreview() {
     SisyphusTheme {
         Box(Modifier.fillMaxSize().background(Palette.Scrim), Alignment.BottomCenter) {
-            val perfiles = remember { EstadoPerfiles() }.perfiles
+            val perfiles = remember {
+                DatosFigma.perfiles.map { it.aCalendarioUi(DatosFigma.PERFIL_GENERAL) }
+            }
             ElegirPerfil(perfiles, perfiles.first().id, {}, {})
         }
     }
