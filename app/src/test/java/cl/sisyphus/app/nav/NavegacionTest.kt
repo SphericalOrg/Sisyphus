@@ -16,7 +16,7 @@ class NavegacionTest {
 
     @Test
     fun se_puede_llegar_a_las_cuatro_pestanas() {
-        listOf("Calendario" to "Pendiente: Jun", "Reglas" to "Perfiles y límites", "Progreso" to "Pendiente: Alvaro y Felipe")
+        listOf("Calendario" to "Pendiente: Jun", "Reglas" to "Perfiles y límites", "Progreso" to "Rocky va subiendo")
             .forEach { (pestana, banner) ->
                 regla.onNodeWithText(pestana, useUnmergedTree = true).performClick()
                 regla.onNodeWithText(banner).assertExists()

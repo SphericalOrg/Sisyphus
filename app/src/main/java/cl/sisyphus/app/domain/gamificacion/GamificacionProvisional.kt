@@ -11,15 +11,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * existan EvaluadorDia, MotorRacha y la tabla `progreso`.
  */
 class GamificacionProvisional(
-    inicial: EstadoGamificacion = EstadoGamificacion(
-        rachaActual = 5,
-        rachaMaxima = 9,
-        estadoRocky = EstadoRocky.SUBE,
-        titulo = "Rocky va subiendo",
-        mensaje = "Vas cumpliendo tus reglas.",
-    ),
+    inicial: EstadoGamificacion = EstadoInicial,
 ) : GamificacionContract {
     val estado = MutableStateFlow(inicial)
 
     override fun estado(): Flow<EstadoGamificacion> = estado
+
+    companion object {
+        internal val EstadoInicial = EstadoGamificacion(
+            rachaActual = 5,
+            rachaMaxima = 9,
+            estadoRocky = EstadoRocky.SUBE,
+            titulo = "Rocky va subiendo",
+            mensaje = "Vas cumpliendo tus reglas.",
+        )
+    }
 }

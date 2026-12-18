@@ -1,16 +1,26 @@
 package cl.sisyphus.app.nav
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import cl.sisyphus.app.BuildConfig
+import cl.sisyphus.app.R
 import cl.sisyphus.app.core.designsystem.components.MainTab
+import cl.sisyphus.app.core.designsystem.components.RowChevron
+import cl.sisyphus.app.core.designsystem.components.SisyphusListRow
 import cl.sisyphus.app.di.Dependencias
+import cl.sisyphus.app.domain.gamificacion.GamificacionProvisional
 import androidx.navigation.toRoute
 import cl.sisyphus.app.feature.inicio.AjustesRuta
 import cl.sisyphus.app.feature.inicio.InicioRuta
+import cl.sisyphus.app.feature.onboarding.FlujoOnboarding
+import cl.sisyphus.app.feature.progreso.ProgresoScreen
 import cl.sisyphus.app.feature.reglas.pendientes.CambiosPendientesRuta
 import cl.sisyphus.app.feature.reglas.limites.LimiteDiarioRuta
 import cl.sisyphus.app.feature.reglas.ReglasRuta
@@ -28,7 +38,26 @@ fun SisyphusNavHost(contenedor: Dependencias, nav: NavHostController = rememberN
                 alVerPerfil = { nav.irAPestana(MainTab.Reglas) }, // el detalle de perfil es de Jun
             )
         }
-        composable<RutaAjustes> { AjustesRuta(contenedor, alVolver = { nav.popBackStack() }) }
+        composable<RutaAjustes> {
+            AjustesRuta(contenedor, alVolver = { nav.popBackStack() }) {
+                if (BuildConfig.MODO_DEMO) {
+                    SisyphusListRow(
+                        "Ver onboarding",
+                        leadingIcon = R.drawable.ic_school,
+                        onClick = { nav.navigate(RutaOnboarding) },
+                        trailing = { RowChevron() },
+                    )
+                }
+            }
+        }
+        if (BuildConfig.MODO_DEMO) {
+            composable<RutaOnboarding> {
+                FlujoOnboarding(
+                    alSalir = { nav.popBackStack() },
+                    alCompletar = { nav.popBackStack<RutaInicio>(inclusive = false) },
+                )
+            }
+        }
         composable<RutaCalendario> {
             PantallaProvisional(
                 MainTab.Calendario, alSeleccionar, "Calendario", "Jun",
@@ -48,10 +77,9 @@ fun SisyphusNavHost(contenedor: Dependencias, nav: NavHostController = rememberN
             LimiteDiarioRuta(contenedor, entrada.toRoute<RutaLimiteDiario>().aplicacionId, alVolver = { nav.popBackStack() })
         }
         composable<RutaProgreso> {
-            PantallaProvisional(
-                MainTab.Progreso, alSeleccionar, "Progreso", "Alvaro y Felipe",
-                "Rocky, racha y gráfico de uso por día (CU-04, CU-05).",
-            )
+            val gamificacion = remember(contenedor) { contenedor.gamificacion.estado() }
+            val estado by gamificacion.collectAsStateWithLifecycle(GamificacionProvisional.EstadoInicial)
+            ProgresoScreen(estado, alSeleccionar)
         }
     }
 }
