@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
             contenedor.arranque.reprogramarTodo()
             // CU-09 4b: si el usuario apagó el servicio de accesibilidad, se abre un período sin datos.
             contenedor.vigilante.verificarPermiso(SisyphusAccessibilityService.estaActivo(this@MainActivity))
+            contenedor.arranque.evaluarIntegridad() // P34: bloques cruzados con el período recién abierto
         }
     }
 }

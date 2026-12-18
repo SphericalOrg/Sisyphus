@@ -31,7 +31,8 @@ class SisyphusAccessibilityService : AccessibilityService() {
         latidos = alcanceServicio.launch {
             c.vigilante.permisoRestituido()
             c.vigilante.alArrancar()
-            c.arranque.ponerAlDia()
+            // Si vuelve tras Forzar detención, AlarmManager borró las alarmas (P34): se reprograman todas.
+            c.arranque.reprogramarTodo()
             while (isActive) {
                 delay(c.vigilante.intervalo.toMillis())
                 c.vigilante.latir()

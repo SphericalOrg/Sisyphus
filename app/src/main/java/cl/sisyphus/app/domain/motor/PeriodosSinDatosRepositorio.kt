@@ -51,11 +51,19 @@ class PeriodosSinDatosRepositorio(
                 f = minOf(f, abierto.inicio)
             }
             val tocados = dao.cerradosQueTocan(i, f)
-            val motivoFinal = tocados.firstOrNull()?.takeIf { it.inicio <= i }?.motivo ?: motivo
+            // P34: al fusionar gana el motivo más grave; si el usuario desactivó Sisyphus en parte del hueco, el
+            // hueco completo es voluntario (p. ej. Forzar detención informa SERVICIO_DETENIDO y PERMISO_REVOCADO).
+            val motivoFinal = (tocados.map { it.motivo } + motivo).maxBy { prioridad(it) }
             tocados.forEach { i = minOf(i, it.inicio); f = maxOf(f, it.fin!!) }
             if (tocados.isNotEmpty()) dao.eliminar(tocados.map { it.id })
             dao.insertar(PeriodoSinDatosEntity(inicio = i, fin = f, motivo = motivoFinal))
         }
+    }
+
+    private fun prioridad(m: MotivoSinDatos) = when (m) {
+        MotivoSinDatos.SERVICIO_DETENIDO -> 0
+        MotivoSinDatos.DISPOSITIVO_APAGADO -> 1
+        MotivoSinDatos.PERMISO_REVOCADO -> 2
     }
 
     /** Abre un período (p. ej. permiso revocado). Si ya hay uno abierto no hace nada. */
