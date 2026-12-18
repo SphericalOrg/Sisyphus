@@ -119,6 +119,36 @@ class AjustesYBloqueRapidoTest {
     }
 
     @Test
+    fun ajustes_muestra_calendarios_y_cambia_perfil_predeterminado() {
+        val calendarioRepo = CalendarioRepositorio(db.calendarioDao()) { reloj.zona() }
+        val vm = AjustesViewModel(configuracion, perfiles, gestor, reloj, calendarioRepo)
+        esperarHasta { vm.estado.value.calendarios.isNotEmpty() && vm.estado.value.perfilesDisponibles.isNotEmpty() }
+
+        regla.setContent {
+            val e by vm.estado.collectAsState()
+            SisyphusTheme {
+                AjustesScreen(
+                    e, {}, vm::cambiarModoEstricto, vm::cambiarEscalaGrises, vm::cerrarDialogo, vm::cancelar,
+                    alCambiarCalendario = vm::cambiarSincronizacion,
+                    alCambiarPerfilPredeterminado = vm::cambiarPerfilPredeterminado,
+                )
+            }
+        }
+        regla.onNodeWithText("Pendiente: Jun").assertDoesNotExist()
+        regla.onNodeWithText("Calendarios").assertExists()
+        regla.onNodeWithText("Calendario local").assertExists()
+
+        regla.onNodeWithTag("toggle_calendario_1").performClick()
+        esperarHasta { !vm.estado.value.calendarios.first().sincronizar }
+        assertFalse(vm.estado.value.calendarios.first().sincronizar)
+
+        regla.onNodeWithText("Perfil predeterminado").performClick()
+        regla.onNodeWithText("Sueño").performClick()
+        esperarHasta { vm.estado.value.perfilPredeterminado == "Sueño" }
+        assertEquals("Sueño", vm.estado.value.perfilPredeterminado)
+    }
+
+    @Test
     fun bloque_rapido_de_45_min_con_estudio() {
         val vm = BloqueRapidoViewModel(perfiles, configuracion, planificador.comoIniciador(), reloj)
         esperarHasta { vm.estado.value.perfiles.isNotEmpty() }

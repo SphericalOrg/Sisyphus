@@ -60,7 +60,9 @@ class ContenedorApp(val context: Context) : Dependencias {
     override val reloj: RelojConfiable get() = relojImpl
 
     // ── Jun (provisional) ───────────────────────────────────────────────────────────────────────────────────
-    val calendario: CalendarioContract by lazy { CalendarioRepositorio(db.calendarioDao()) { reloj.zona() } }
+    override val calendario: CalendarioContract by lazy {
+        CalendarioRepositorio(db.calendarioDao(), { reloj.zona() }) { planificador.materializar() }
+    }
     override val perfiles: PerfilesContract by lazy { PerfilesRepositorio(db.perfilDao()) }
     override val catalogo: CatalogoContract by lazy { CatalogoRepositorio(db.aplicacionDao()) }
 

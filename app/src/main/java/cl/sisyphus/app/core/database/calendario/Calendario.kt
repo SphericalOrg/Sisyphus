@@ -75,6 +75,15 @@ interface CalendarioDao {
     @Insert
     suspend fun insertarCalendario(calendario: CalendarioEntity): Long
 
+    @Query("SELECT * FROM calendario ORDER BY id")
+    fun observarCalendarios(): Flow<List<CalendarioEntity>>
+
+    @Query("SELECT * FROM calendario ORDER BY id")
+    suspend fun calendarios(): List<CalendarioEntity>
+
+    @Query("UPDATE calendario SET sincronizar = :sincronizar WHERE id = :id")
+    suspend fun actualizarSincronizar(id: Long, sincronizar: Boolean)
+
     @Query("SELECT * FROM calendario WHERE origen = :origen LIMIT 1")
     suspend fun calendarioPorOrigen(origen: OrigenCalendario): CalendarioEntity?
 
@@ -97,6 +106,12 @@ interface CalendarioDao {
     )
     suspend fun eventosVigentes(): List<EventoEntity>
 
+    @Query(
+        """SELECT e.* FROM evento e JOIN calendario c ON c.id = e.calendario_id
+           WHERE e.oculto = 0 AND c.sincronizar = 1 ORDER BY e.inicio""",
+    )
+    fun observarEventosVigentes(): Flow<List<EventoEntity>>
+
     /** Se emite cada vez que cambia algo del calendario (sirve como aviso para rematerializar). */
     @Query("SELECT COUNT(*) FROM evento")
     fun observarCambios(): Flow<Int>
@@ -104,6 +119,12 @@ interface CalendarioDao {
     @Insert
     suspend fun agregarExcepcion(excepcion: ExcepcionEventoEntity)
 
+    @Query("DELETE FROM excepcion_evento WHERE evento_id = :eventoId")
+    suspend fun eliminarExcepciones(eventoId: Long)
+
     @Query("SELECT aplicacion_id FROM excepcion_evento WHERE evento_id = :eventoId")
     suspend fun excepcionesDe(eventoId: Long): List<Long>
+
+    @Query("SELECT * FROM excepcion_evento")
+    fun observarExcepciones(): Flow<List<ExcepcionEventoEntity>>
 }

@@ -49,7 +49,7 @@ data class PerfilAppEntity(
     @ColumnInfo(name = "notificaciones_permitidas") val notificacionesPermitidas: Boolean = false,
 )
 
-/** Resumen para la hoja de Bloque rápido: "4 apps bloqueadas · 2 excepciones". */
+/** Resumen para la hoja de Bloque rápido y la lista de Perfiles. */
 data class PerfilResumenFila(
     val id: Long,
     val nombre: String,
@@ -57,6 +57,8 @@ data class PerfilResumenFila(
     val nivelPorDefecto: NivelRestriccion,
     val appsBloqueadas: Int,
     val appsConLimite: Int,
+    val appsConFriccion: Int,
+    val notifPorDefecto: Boolean,
 )
 
 @Dao
@@ -76,7 +78,9 @@ interface PerfilDao {
     @Query(
         """SELECT p.id, p.nombre, p.icono, p.nivel_por_defecto AS nivelPorDefecto,
                   (SELECT COUNT(*) FROM perfil_app a WHERE a.perfil_id = p.id AND a.nivel = 'BLOQUEO_TOTAL') AS appsBloqueadas,
-                  (SELECT COUNT(*) FROM perfil_app a WHERE a.perfil_id = p.id AND a.nivel = 'LIMITE_TIEMPO') AS appsConLimite
+                  (SELECT COUNT(*) FROM perfil_app a WHERE a.perfil_id = p.id AND a.nivel = 'LIMITE_TIEMPO') AS appsConLimite,
+                  (SELECT COUNT(*) FROM perfil_app a WHERE a.perfil_id = p.id AND a.nivel = 'FRICCION') AS appsConFriccion,
+                  p.notif_por_defecto AS notifPorDefecto
            FROM perfil p ORDER BY p.id""",
     )
     fun observarResumen(): Flow<List<PerfilResumenFila>>
@@ -89,6 +93,9 @@ interface PerfilDao {
 
     @Query("SELECT * FROM perfil_app WHERE perfil_id = :perfilId")
     suspend fun reglasDe(perfilId: Long): List<PerfilAppEntity>
+
+    @Query("SELECT * FROM perfil_app WHERE perfil_id = :perfilId")
+    fun observarReglasDe(perfilId: Long): Flow<List<PerfilAppEntity>>
 
     @Query("DELETE FROM perfil_app WHERE perfil_id = :perfilId AND aplicacion_id = :aplicacionId")
     suspend fun eliminarRegla(perfilId: Long, aplicacionId: Long)

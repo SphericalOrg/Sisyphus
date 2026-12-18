@@ -19,8 +19,16 @@ object ReglaSemanal {
         "MO" to DayOfWeek.MONDAY, "TU" to DayOfWeek.TUESDAY, "WE" to DayOfWeek.WEDNESDAY, "TH" to DayOfWeek.THURSDAY,
         "FR" to DayOfWeek.FRIDAY, "SA" to DayOfWeek.SATURDAY, "SU" to DayOfWeek.SUNDAY,
     )
+    private val CODIGOS = DIAS.entries.associate { (codigo, dia) -> dia to codigo }
 
     data class Regla(val dias: Set<DayOfWeek>, val hasta: LocalDate?)
+
+    fun codificar(dias: Set<DayOfWeek>): String? =
+        if (dias.isEmpty()) null
+        else "FREQ=WEEKLY;BYDAY=" + DayOfWeek.entries.filter { it in dias }.joinToString(",") { CODIGOS.getValue(it) }
+
+    fun diasDe(regla: String?): Set<DayOfWeek> =
+        if (regla.isNullOrBlank()) emptySet() else runCatching { parsear(regla).dias }.getOrDefault(emptySet())
 
     fun parsear(rrule: String): Regla {
         val partes = rrule.removePrefix("RRULE:").split(';').associate {
