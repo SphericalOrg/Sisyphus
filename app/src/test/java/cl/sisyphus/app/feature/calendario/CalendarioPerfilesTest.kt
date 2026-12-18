@@ -36,4 +36,22 @@ class CalendarioPerfilesTest {
         regla.onNodeWithText("Guardar bloque").performClick()
         regla.onNodeWithText("Preparar exposición").assert(hasText("Presentación"))
     }
+
+    @Test
+    fun cambiar_de_pestana_no_deja_borrador_pegado() {
+        assumeTrue(BuildConfig.MODO_DEMO)
+        regla.onNodeWithText("Calendario", useUnmergedTree = true).performClick()
+        regla.onNodeWithContentDescription("Nuevo bloque").performClick()
+        regla.onNode(hasSetTextAction()).performTextReplacement("Borrador temporal")
+        regla.runOnIdle { regla.activity.onBackPressedDispatcher.onBackPressed() }
+        regla.onNodeWithContentDescription("Nuevo bloque").assertExists()
+
+        regla.onNodeWithText("Reglas", useUnmergedTree = true).performClick()
+        regla.onNodeWithText("Perfiles y límites").assertExists()
+
+        regla.onNodeWithText("Calendario", useUnmergedTree = true).performClick()
+        regla.onNodeWithContentDescription("Nuevo bloque").assertExists()
+        regla.onNodeWithContentDescription("Nuevo bloque").performClick()
+        regla.onNodeWithText("Borrador temporal").assertDoesNotExist()
+    }
 }

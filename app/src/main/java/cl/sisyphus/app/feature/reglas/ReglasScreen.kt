@@ -14,14 +14,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cl.sisyphus.app.R
 import cl.sisyphus.app.core.contracts.LimitesContract
 import cl.sisyphus.app.core.designsystem.Dimens
 import cl.sisyphus.app.core.designsystem.Palette
 import cl.sisyphus.app.core.designsystem.SisyphusType
-import cl.sisyphus.app.core.designsystem.components.BannerTone
 import cl.sisyphus.app.core.designsystem.components.MainTab
-import cl.sisyphus.app.core.designsystem.components.SisyphusBanner
 import cl.sisyphus.app.core.designsystem.components.SisyphusLargeTopBar
 import cl.sisyphus.app.core.designsystem.components.SisyphusSectionHeader
 import cl.sisyphus.app.core.designsystem.components.SisyphusSegmentedControl
@@ -69,10 +66,8 @@ fun ReglasScreen(
     ) {
         SisyphusSegmentedControl(listOf("Perfiles", "Límites"), pestana, { pestana = it })
         if (pestana == 0) {
-            if (contenidoPerfiles != null) contenidoPerfiles() else SisyphusBanner(
-                "Pendiente: Jun", "Lista de perfiles, detalle y nivel por app (CU-02).", R.drawable.ic_hourglass,
-                tone = BannerTone.Primary,
-            )
+            if (contenidoPerfiles != null) contenidoPerfiles()
+            else Text("Aún no tienes perfiles.", style = SisyphusType.Body, color = Palette.Text600)
             return@SisyphusTabScreen
         }
         pendientes.firstOrNull()?.let { TarjetaCambioPendiente(it, alCancelarPendiente) }
