@@ -137,4 +137,23 @@ class PlanificadorBloquesTest {
             kotlinx.coroutines.runBlocking { planificador.transicionar(id, EstadoOcurrencia.EN_CURSO) }
         }
     }
+
+    @Test
+    fun bloque_rapido_crea_evento_y_ocurrencia_en_curso_con_alarma_de_fin() = runTest {
+        val o = planificador.iniciarBloqueRapido(45, PERFIL_ESTUDIO, "Estudio")
+        assertEquals(EstadoOcurrencia.EN_CURSO, dao.porId(o.id)!!.estado)
+        assertEquals(ms(2026, 9, 24, 15, 55), o.fin)
+        assertEquals(local(2026, 9, 24, 15, 55), alarmas.fines[o.id])
+        val evento = db.calendarioDao().eventoPorId(o.eventoId)!!
+        assertEquals("Estudio (45 min)", evento.titulo)
+        assertTrue(evento.esInmediato)
+        // Rematerializar no lo duplica ni lo cancela.
+        planificador.materializar()
+        assertEquals(listOf(o.id), dao.vigentes().map { it.id })
+    }
+
+    @Test
+    fun bloque_rapido_sin_duracion_falla() = runTest {
+        assertThrows(IllegalArgumentException::class.java) { kotlinx.coroutines.runBlocking { planificador.iniciarBloqueRapido(0, PERFIL_ESTUDIO, "Estudio") } }
+    }
 }

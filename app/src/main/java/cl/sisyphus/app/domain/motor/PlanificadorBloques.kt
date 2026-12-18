@@ -134,6 +134,30 @@ class PlanificadorBloques(
         if (o.estado == PROGRAMADA || o.estado == EN_CURSO) transicionar(id, TERMINADA)
     }
 
+    /**
+     * Bloque rápido (CU-11): crea un evento inmediato en el calendario SISYPHUS (escritura en la tabla de Jun a través
+     * de su contrato) y una ocurrencia que nace EN_CURSO, con alarma de fin. Devuelve la ocurrencia creada.
+     */
+    suspend fun iniciarBloqueRapido(duracionMin: Int, perfilId: Long, nombrePerfil: String): OcurrenciaBloqueEntity {
+        require(duracionMin > 0) { "La duración debe ser mayor que cero" } // CU-11 2a
+        val inicio = reloj.ahora()
+        val fin = inicio.plusSeconds(duracionMin * 60L)
+        val eventoId = calendario.crearEventoInmediato("$nombrePerfil ($duracionMin min)", inicio, fin, perfilId)
+        val ocurrencia = OcurrenciaBloqueEntity(
+            eventoId = eventoId,
+            perfilId = perfilId,
+            inicio = inicio.toEpochMilli(),
+            fin = fin.toEpochMilli(),
+            esUsoLibre = false,
+            estado = EN_CURSO,
+        )
+        val id = dao.insertarSiNoExiste(ocurrencia)
+        check(id > 0) { "No se pudo crear la ocurrencia del bloque rápido" } // CU-11 3a
+        alarmas.programarFin(id, fin)
+        observador.alIniciar(id)
+        return ocurrencia.copy(id = id)
+    }
+
     suspend fun transicionar(id: Long, hacia: EstadoOcurrencia) {
         val actual = requireNotNull(dao.porId(id)) { "Ocurrencia $id no existe" }
         if (!TransicionesOcurrencia.esValida(actual.estado, hacia)) throw TransicionInvalida(id, actual.estado, hacia)
