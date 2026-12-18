@@ -1,5 +1,6 @@
 package cl.sisyphus.app.di
 
+import cl.sisyphus.app.core.contracts.CalendarioContract
 import cl.sisyphus.app.core.contracts.CatalogoContract
 import cl.sisyphus.app.core.contracts.ConfiguracionContract
 import cl.sisyphus.app.core.contracts.GamificacionContract
@@ -22,6 +23,7 @@ import cl.sisyphus.app.core.time.RelojConfiable
  */
 interface Dependencias {
     val reloj: RelojConfiable
+    val calendario: CalendarioContract
     val perfiles: PerfilesContract
     val catalogo: CatalogoContract
     val limites: LimitesContract

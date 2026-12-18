@@ -43,4 +43,13 @@ class ReglaSemanalTest {
         )
         assertEquals(listOf(21, 22), r.map { it.first.atZone(SANTIAGO).dayOfMonth })
     }
+
+    @Test
+    fun codifica_y_decodifica_dias_de_la_semana() {
+        assertEquals(null, ReglaSemanal.codificar(emptySet()))
+        val dias = setOf(DayOfWeek.FRIDAY, DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)
+        val rrule = ReglaSemanal.codificar(dias)
+        assertEquals("FREQ=WEEKLY;BYDAY=MO,WE,FR", rrule)
+        assertEquals(dias, ReglaSemanal.diasDe(rrule))
+    }
 }

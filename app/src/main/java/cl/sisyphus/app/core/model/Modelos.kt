@@ -1,5 +1,6 @@
 package cl.sisyphus.app.core.model
 
+import java.time.DayOfWeek
 import java.time.Instant
 
 // Modelos de dominio que cruzan los contratos entre áreas. Usan Instant (no epoch ms) para no confundir unidades.
@@ -115,6 +116,8 @@ data class PerfilResumen(
     val nivelPorDefecto: NivelRestriccion,
     val appsBloqueadas: Int,
     val appsConLimite: Int,
+    val appsConFriccion: Int = 0,
+    val notifPorDefecto: Boolean = false,
 )
 
 /** Ámbito Jun. */
@@ -132,6 +135,33 @@ data class AppInfo(
     val nombre: String,
     val esEsencial: Boolean,
     val restringida: Boolean,
+    val categoria: String? = null,
+)
+
+/** Ámbito Jun: fuente de calendario (Sisyphus, Google Calendar o Teléfono). */
+data class CalendarioInfo(
+    val id: Long,
+    val origen: OrigenCalendario,
+    val cuenta: String?,
+    val nombre: String,
+    val color: Int?,
+    val sincronizar: Boolean,
+)
+
+/** Ámbito Jun: evento editable del calendario (serie semanal o evento único). */
+data class EventoCalendario(
+    val id: Long,
+    val calendarioId: Long,
+    val origenNombre: String,
+    val titulo: String,
+    val inicio: Instant,
+    val fin: Instant,
+    val zonaHoraria: String,
+    val diasRecurrencia: Set<DayOfWeek> = emptySet(),
+    val esInmediato: Boolean = false,
+    val esUsoLibre: Boolean = false,
+    val perfilId: Long? = null,
+    val excepciones: Set<Long> = emptySet(),
 )
 
 /** Ámbito Alvaro: límite de hoy con su consumo (`null` = sin datos de uso). */
