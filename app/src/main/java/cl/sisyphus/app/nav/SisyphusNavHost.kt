@@ -1,5 +1,7 @@
 package cl.sisyphus.app.nav
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -29,7 +31,14 @@ import cl.sisyphus.app.feature.reglas.ReglasRuta
 @Composable
 fun SisyphusNavHost(contenedor: Dependencias, nav: NavHostController = rememberNavController()) {
     val alSeleccionar: (MainTab) -> Unit = { nav.irAPestana(it) }
-    NavHost(navController = nav, startDestination = RutaInicio) {
+    NavHost(
+        navController = nav,
+        startDestination = RutaInicio,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None },
+    ) {
         composable<RutaInicio> {
             InicioRuta(
                 contenedor = contenedor,
