@@ -1,5 +1,6 @@
 package cl.sisyphus.app.feature.inicio
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -136,6 +137,7 @@ fun HojaBloqueRapido(
     alElegirPerfil: (Long) -> Unit,
     alEmpezar: () -> Unit,
 ) {
+    BackHandler(onBack = alCerrar)
     Box(Modifier.fillMaxSize().testTag("hoja_bloque_rapido")) {
         SisyphusScrim(alCerrar)
         SisyphusSheetContent(

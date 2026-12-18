@@ -1,5 +1,6 @@
 package cl.sisyphus.app.feature.reglas.pendientes
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +64,7 @@ fun DialogoCambioProgramado(
     alEntendido: () -> Unit,
     alCancelarCambio: (Long) -> Unit,
 ) {
+    BackHandler(onBack = alEntendido)
     Box(Modifier.fillMaxSize().testTag("dialogo_programado"), Alignment.Center) {
         SisyphusScrim(onDismiss = alEntendido)
         val cuando = cambio.cuando.removePrefix("Se aplica ")
