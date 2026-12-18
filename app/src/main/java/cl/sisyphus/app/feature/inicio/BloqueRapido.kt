@@ -38,10 +38,10 @@ import cl.sisyphus.app.core.designsystem.components.SisyphusScrim
 import cl.sisyphus.app.core.designsystem.components.SisyphusSheetContent
 import cl.sisyphus.app.core.designsystem.components.SisyphusToast
 import cl.sisyphus.app.core.designsystem.iconoDePerfil
-import cl.sisyphus.app.core.model.NivelRestriccion
 import cl.sisyphus.app.core.model.PerfilResumen
 import cl.sisyphus.app.core.time.Formatos
 import cl.sisyphus.app.core.time.RelojConfiable
+import cl.sisyphus.app.feature.reglas.perfiles.descripcionResumen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,15 +65,7 @@ data class BloqueRapidoUi(
     val error: String? = null,
 )
 
-fun PerfilResumen.descripcion(predeterminado: Boolean): String = when {
-    predeterminado -> "Tu perfil predeterminado"
-    nivelPorDefecto == NivelRestriccion.BLOQUEO_TOTAL -> "Todas bloqueadas"
-    appsBloqueadas == 0 && appsConLimite == 0 -> "Sin restricciones por app"
-    else -> listOfNotNull(
-        "$appsBloqueadas apps bloqueadas".takeIf { appsBloqueadas > 0 },
-        "$appsConLimite con límite".takeIf { appsConLimite > 0 },
-    ).joinToString(" · ")
-}
+fun PerfilResumen.descripcion(predeterminado: Boolean): String = descripcionResumen(predeterminado)
 
 class BloqueRapidoViewModel(
     private val perfiles: PerfilesContract,
